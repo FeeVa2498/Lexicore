@@ -1,0 +1,9 @@
+{"_note":"Exact parameters of snd() in the prototype (Web Audio). One oscillator -> gain envelope. freq in Hz, dur in s. sweep: frequency ramps exponentially to freq*sweep over dur. gain: start level, ramps exponentially to 0.001 over dur.",
+ "tap":{"wave":"triangle","freq":540,"dur":0.05,"gain":0.08},
+ "buzz":{"wave":"sawtooth","freq":95,"dur":0.28,"gain":0.12,"sweep":0.6},
+ "hit":{"wave":"square","freq":160,"dur":0.16,"gain":0.10},
+ "shield":{"wave":"sine","freq":700,"dur":0.14,"gain":0.12},
+ "crit":{"wave":"triangle","freq":920,"dur":0.30,"gain":0.14,"sweep":1.6},
+ "coin":{"wave":"sine","freq":1250,"dur":0.09,"gain":0.10},
+ "hurt":{"wave":"square","freq":120,"dur":0.22,"gain":0.12,"sweep":0.6},
+ "win":{"wave":"triangle","freq":660,"dur":0.40,"gain":0.12,"sweep":1.6}}
