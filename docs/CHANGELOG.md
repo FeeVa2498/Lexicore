@@ -6,6 +6,10 @@ Shared copies live in the Google Drive folder *Lexicore / Doc / New Version* (up
 
 ---
 
+## 2026-12-29 · Decision: normal-fight HP scaling
+- The prototype table is the design: each enemy's HP ×1 / ×0.75 / ×0.62 / ×0.55 / ×0.5 for 1–5 enemies (total 1×, 1.5×, 1.86×, 2.2×, 2.5×). The GDD said 1–2 enemies ×1 (a pair would have 2× total HP and 2× damage, a big jump). No game change.
+- GDD §12.4, `balance.json` groupHpScaling (was wrong), `encounters.json` note, Porting guide §9.1 closed.
+
 ## 2026-12-29 · Fight export for Unity
 - New **`data/fights.json`**: all 103 fights (Acts 1–4: normal pools by size, elites, bosses), exported by starting each fight in the prototype. Per enemy: id, name, art, scaled max HP, base HP, damage scale, start Shield/layers/Force Field/form/Thorns, stage position, boss passive; per fight: background, music, XP/gold formulas, rewards; plus the selection rules.
 - New C# `Core/Fights.cs` (`FightDef.FromJson`, `FightDef.PoolOf`) and a load test. Re-export with `node tools/export/export_fights.js`.

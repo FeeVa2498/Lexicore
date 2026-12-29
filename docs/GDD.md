@@ -766,7 +766,7 @@ Best achievable Spell Power with a random 16-tile hand, by word length: 2 → 12
 ### 12.4 Enemy scaling
 
 - Act 2 enemies were tuned to ~80% HP / 90% damage and Act 3 to ~70% HP / 85% damage of their original values after the map was shortened to 8 floors; LEXICORE has 480 HP.
-- Normal-fight HP scaling by group size: 1–2 enemies ×1.0 · 3 ×0.75 · 4 ×0.62 · 5 ×0.55 · 6+ ×0.5.
+- Normal-fight HP scaling by group size: 1 enemy ×1 · 2 ×0.75 · 3 ×0.62 · 4 ×0.55 · 5 ×0.5 (each enemy). Total enemy HP grows smoothly: 1×, 1.5×, 1.86×, 2.2×, 2.5×. Combined with the damage table (2 enemies deal 2× damage, 3 deal 2.55×), a pair is clearly harder than a single without the old jump to 2× HP. (Decided 29 Dec 2026: the prototype values are the design.)
 
 ### 12.5 Consumable scaling with Act
 

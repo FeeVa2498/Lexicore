@@ -554,14 +554,10 @@ After a design change in the prototype, regenerate both files with `tools/golden
 
 ## 9. Open decisions (prototype vs GDD)
 
-### 9.1 Normal-fight HP scaling (needs a decision)
+### 9.1 Normal-fight HP scaling (decided)
 
-- The prototype uses `[1, 1, .75, .62, .55, .5][groupSize]`, so:
-  - **2 enemies ×0.75, 3 ×0.62, 4 ×0.55, 5 ×0.5**.
-- The GDD says:
-  - 1–2 ×1, 3 ×0.75, 4 ×0.62, 5 ×0.55.
-- The damage table is correct in both (3 ×0.85, 4 ×0.72, 5+ ×0.62).
-- The golden combat scenarios follow the **prototype**. Ask design which one is intended. If the GDD wins, change the table and regenerate the golden file.
+- Use the prototype table `[1, 1, .75, .62, .55, .5][groupSize]`: **1 enemy ×1, 2 ×0.75, 3 ×0.62, 4 ×0.55, 5 ×0.5** (`balance.json` groupHpScaling; already applied in `fights.json` maxHp).
+- The GDD now says the same (§12.4). Damage table unchanged (3 ×0.85, 4 ×0.72, 5+ ×0.62). The golden combat scenarios already follow it.
 
 ### 9.2 Naming
 
