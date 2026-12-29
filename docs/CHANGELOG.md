@@ -6,6 +6,9 @@ Shared copies live in the Google Drive folder *Lexicore / Doc / New Version* (up
 
 ---
 
+## 2026-12-29 · v1.7.2 – Fix: old Champion saves
+- A Champion run saved before v1.7 had Berserker's Blood as its starter; on load it is now swapped for **Blood Ink** (saves carry `ver: 17` from now on). Champion select/help text updated for the new weapons.
+
 ## 2026-12-29 · v1.7.1 – Champion weapons fit Blood Ink
 - **Greatsword**: Blood tiles in the word count **double Spell Power**. Critical: Broken 3 and **refunds the HP paid for Blood Ink** on that cast. The old self-damage (20% of output) is gone.
 - **Dumbbell**: Might gained +1 per Blood tile in the word. Critical heal (2 × Might) is capped at **25% of Max HP**.
