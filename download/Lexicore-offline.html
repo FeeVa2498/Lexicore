@@ -2327,7 +2327,7 @@ async function cast(){
     if(R.crit){ snd("crit"); C.energy+=1; log("Critical! +1 Energy refunded."); stamp(c.x,c.top-40,"+1 ENERGY!"); renderCombat(); }
     await sleep(T_(500)); delete fEl("p").dataset.pose; unfocus(); await sleep(T_(200)); renderCombat(); await tileFlyFx(made,"Forged!","#2f7d3e");
   } else if(w.kind==="buff"){
-    const gain = wid==="dumbbell" ? Math.max(1,Math.floor(R.total/5))+tiles.filter(t=>t.blood).length : Math.max(1,Math.floor(R.total/5)); C.p.might+=gain; log(`${wid==="dumbbell"?"Reps":"War drums"}: +${gain} Might.`);
+    const gain = wid==="dumbbell" ? Math.max(1,Math.floor(R.total/5)) : Math.max(1,Math.floor(R.total/5)); C.p.might+=gain; log(`${wid==="dumbbell"?"Reps":"War drums"}: +${gain} Might.`);
     let healDB=0; if(R.crit&&wid==="dumbbell"){ snd("crit"); healDB=Math.min(Math.floor(R.total*DUMBBELL_HEAL_OF_OUTPUT),Math.floor(G.maxHp*DUMBBELL_HEAL_CAP)); G.hp=Math.min(G.maxHp,G.hp+healDB); log(`Critical! Heal ${healDB} (½ output, max 25% Max HP).`); updateBar("p"); }
     else if(R.crit){ snd("crit"); C.p.might+=gain; log(`Critical! Might doubled: +${gain} more.`); }
     const c=center("p"); focusOn(["p"],1.2,c.x,c.y-30); await sleep(T_(220)); fEl("p").dataset.pose="atk";
@@ -6507,6 +6507,7 @@ function v17Prev(){ if(!C||!C.bar.length) return null; const w=WEAPONS[G.weapons
     const guided=C.tut&&!C.tut.free&&C.tut.phase!=="play";
     if(guided&&!tg("cast")) return ca.apply(this,arguments);
     const nb=tiles.filter(t=>t.blood).length, cost=bloodCost(nb);
+    if(nb&&w.kind!=="atk"){ toast("Blood tiles only work with attack weapons."); snd("buzz"); sigilShake(); return; }
     if(nb&&G.hp-cost<=0){ toast(`Blood Ink would cost ${cost} HP. You can't pay with your last HP.`); snd("buzz"); sigilShake(); return; }
     const evo=tiles.filter(t=>t.evo).map(t=>t.uid);
     const cc=C, before=cc.es.map(e=>e.hp>0&&!e.dead);
@@ -6711,6 +6712,21 @@ function rageBonus(){ if(typeof G==="undefined"||!G) return 0;
 Object.assign(WEAPONS.greatsword,{desc:"Deal damage. Blood tiles in the word count double Spell Power.",crit:"Rage: deal extra damage equal to the HP you are missing."});
 Object.assign(WEAPONS.dumbbell,{desc:"Gain Might equal to output ÷ 5 (min 1), +1 for every Blood tile in the word.",crit:"Heal HP equal to half the output (at most 25% of your Max HP)."});
 HEROES.champion.play="Berserker with no shield and no passive. <b>Blood Ink</b> lets you type letters you don't have and pay for them in HP. The <b>Greatsword</b> doubles Blood tiles, and its 3-letter crit adds <b>Rage</b>: extra damage equal to the HP you are missing, so the lower you go the harder it hits. The <b>Dumbbell</b> builds Might (+1 per Blood tile), and its 5-letter crit is your only heal: half the output, at most 25% of Max HP.";
+
+/* ================= v1.7.4: Blood Ink works with attack weapons only ================= */
+function bloodWeaponOk(){ if(typeof C==="undefined"||!C||!G) return false; const w=WEAPONS[G.weapons[C.wi]]; return !!w&&w.kind==="atk"; }
+{ const bo=bloodOn; bloodOn=function(){ return bo()&&bloodWeaponOk(); }; }
+function stripBlood(quiet){ if(!C) return 0; const n=C.bar.filter(u=>C.t[u]&&C.t[u].blood).length; if(!n) return 0;
+  C.bar=C.bar.filter(u=>!(C.t[u]&&C.t[u].blood)); if(!quiet) toast("Blood tiles only work with attack weapons."); return n; }
+{ const sw=selWeapon; selWeapon=function(i){ const r=sw.apply(this,arguments); if(C&&!bloodWeaponOk()&&stripBlood()) renderCombat(); return r; }; }
+{ const rc=renderCombat; renderCombat=function(){ if(C&&!C.busy&&!bloodWeaponOk()) stripBlood(true); const r=rc.apply(this,arguments);
+    try{ if(C&&hasR("bloodink")&&!C.tut&&!bloodWeaponOk()){ const btns=document.querySelector("#sigilbox .sg-btns");
+        if(btns&&!btns.querySelector(".bloodbtn")) btns.insertAdjacentHTML("afterbegin",`<button class="cbtn bloodbtn" disabled ${tipAttr("<b>Blood Ink</b><br>Only with attack weapons (Greatsword and other weapons that deal damage).",["blood"])} aria-label="Blood Ink (attack weapons only)">🩸</button>`); } }catch(e){}
+    return r; }; }
+RELICS.bloodink.d="Starter relic of The Champion. With an <b>attack weapon</b>, type letters you don't have in hand: each one becomes a Blood tile (Level 1, gone after the cast). The cast costs HP by the number of Blood tiles: 1 → 2 HP, 2 → 3, 3 → 5, 4 → 8, 5 → 13, 6 or more → 21. It can't cost your last HP. Weapons that don't deal damage directly (Dumbbell, shields, poison, buffs…) can't use Blood tiles.";
+KW.blood=["Blood tile","Made by Blood Ink from a letter you don't have, attack weapons only. Level 1, gone after the cast. The cast costs HP: 1 Blood tile → 2, 2 → 3, 3 → 5, 4 → 8, 5 → 13, 6+ → 21."];
+Object.assign(WEAPONS.dumbbell,{desc:"Gain Might equal to output ÷ 5 (min 1)."});
+HEROES.champion.play="Berserker with no shield and no passive. <b>Blood Ink</b> lets your attack weapons use letters you don't have, paid in HP. The <b>Greatsword</b> doubles Blood tiles, and its 3-letter crit adds <b>Rage</b>: extra damage equal to the HP you are missing, so the lower you go the harder it hits. The <b>Dumbbell</b> builds Might, and its 5-letter crit is your only heal: half the output, at most 25% of Max HP.";
 
 /* ================= BOOT (with hot-reload state keeping) ================= */
 function start(data){

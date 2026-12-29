@@ -6,6 +6,11 @@ Shared copies live in the Google Drive folder *Lexicore / Doc / New Version* (up
 
 ---
 
+## 2026-12-29 · v1.7.4 – Blood Ink: attack weapons only
+- **Blood Ink** works only with attack weapons (Greatsword and any weapon that deals damage directly). With the Dumbbell, shields, poison, buff, draw or utility weapons the 🩸 button is greyed out, typing a missing letter does nothing, and switching to such a weapon removes Blood tiles from the bar.
+- **Dumbbell** no longer gets +1 Might per Blood tile (it can't use them).
+- GDD §6.1, §8.1. Data: `relics.json`, `weapons.json`, `heroes.json`. Porting guide §4.2. C#: `V17.CanUseBlood`, `V17.DumbbellMight(output)`.
+
 ## 2026-12-29 · v1.7.3 – Champion rework: no passive, Rage crit
 - **Adrenaline removed**: no hero has a passive any more.
 - **Greatsword** Critical is now **Rage**: + damage equal to the HP you are missing (88 HP → +0, 44 → +44, 22 → +66). Broken 3 and the Blood Ink refund were removed. Blood tiles still count double Spell Power.

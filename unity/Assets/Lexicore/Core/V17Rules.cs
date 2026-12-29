@@ -30,8 +30,10 @@ namespace Lexicore.Core
         // Champion weapons (v1.7.3)
         public const int BloodEdgeMult = 2;          // Greatsword: Blood tiles count x2 Spell Power (in Scoring.Evaluate)
         // Greatsword crit "Rage": + missing HP to the output (in Scoring.Evaluate). No Broken, no refund. No Adrenaline passive any more.
-        // Dumbbell: Might = max(1, floor(output / 5)) + Blood tiles in the word; crit heal = min(floor(output / 2), floor(25% Max HP)). The Champion's only heal.
-        public static int DumbbellMight(int output, int bloodTiles) => System.Math.Max(1, output / 5) + bloodTiles;
+        // Blood Ink: Blood tiles can only be used with attack weapons (WeaponKind.Attack); refuse/strip them for any other weapon.
+        public static bool CanUseBlood(WeaponKind k) => k == WeaponKind.Attack;
+        // Dumbbell: Might = max(1, floor(output / 5)); crit heal = min(floor(output / 2), floor(25% Max HP)). The Champion's only heal.
+        public static int DumbbellMight(int output) => System.Math.Max(1, output / 5);
         public static int DumbbellCritHeal(int output, int maxHp) => System.Math.Min(output / 2, maxHp / 4);
     }
 }

@@ -182,7 +182,7 @@ Output     = floor(SpellPower × Mult)
    An easter-egg attempt unlocks its achievement here.
    v1.7: Blood Ink: if Hp − `V17.BloodCost(blood tiles)` ≤ 0, refuse with a toast and a bar shake.
 2. **Score sequence** (v1.7, GDD §4.5): inputs are blocked (`busy`) while the board counts Spell Power tile by tile, then every `ScoreResult.ArcanaSteps` entry one by one (relic flash + tag + rising tone + bigger flames), then the total slam. Purely visual: it must not change any number or consume randomness that the rules use.
-   v1.7.3 Champion: no passive (Adrenaline removed). Greatsword doubles Blood tiles' Spell Power, and its crit adds **Rage** = missing HP to the output (both in `Scoring.Evaluate`; pass `ctx.Hp` after the Blood Ink payment, the board preview also subtracts the pending cost). No Broken, no refund. Dumbbell Might = `V17.DumbbellMight(output, bloodTiles)`, crit heal = `V17.DumbbellCritHeal(output, maxHp)` = min(½ output, 25% Max HP), the Champion's only heal.
+   v1.7.3 Champion: no passive (Adrenaline removed). Greatsword doubles Blood tiles' Spell Power, and its crit adds **Rage** = missing HP to the output (both in `Scoring.Evaluate`; pass `ctx.Hp` after the Blood Ink payment, the board preview also subtracts the pending cost). No Broken, no refund. Blood tiles only with attack weapons (`V17.CanUseBlood`: switching to another weapon removes them from the bar, Cast refuses). Dumbbell Might = `V17.DumbbellMight(output)`, crit heal = `V17.DumbbellCritHeal(output, maxHp)` = min(½ output, 25% Max HP), the Champion's only heal.
    Order change: Blood Ink HP is paid **before** the score sequence.
    Echo Draught armed: Output ×2, disarm.
 3. Pay Energy. Remember Frustrated stacks **before** the cast (`fr`).

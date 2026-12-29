@@ -1,6 +1,6 @@
 # LEXICORE — Game Design Document
 
-> Version 1.7.3 (based on the playable prototype, 29 December 2026). Changes: see CHANGELOG.
+> Version 1.7.4 (based on the playable prototype, 29 December 2026). Changes: see CHANGELOG.
 > Playable prototype: https://feeva2498.github.io/Lexicore/
 > Data files: `../data/*.json` (generated from the prototype; treat them as the source of truth for numbers)
 
@@ -334,7 +334,7 @@ All heroes start with 99 gold, 1 Healing Draught and the 34-tile deck. They shar
 | **Spellbook** | Scholar | attack | 2 | 5 | Deal damage. | Gain **+1 Energy next turn**. |
 | **Barrier** | Scholar | defense | 1 | 4 | Gain Shield. | Draw 3 tiles. |
 | **Greatsword** | Champion | attack | 2 | 3 | Deal damage. **Blood tiles** in the word count **double Spell Power** (shown as a *Blood edge ×2* step). | **Rage**: deal extra damage **equal to the HP you are missing** (added after Arcana; Blood Ink HP paid for this cast already counts). No Broken, no self-damage (v1.7.3). |
-| **Dumbbell** | Champion | buff | 1 | 5 | Gain Might equal to output ÷ 5 (min 1), **+1 per Blood tile** in the word. | Heal HP equal to **half the output**, **at most 25% of Max HP** (22 for the Champion). The Champion's only heal. |
+| **Dumbbell** | Champion | buff | 1 | 5 | Gain Might equal to output ÷ 5 (min 1). Can't use Blood tiles. | Heal HP equal to **half the output**, **at most 25% of Max HP** (22 for the Champion). The Champion's only heal. |
 | **Parrying Dagger** | Mercenary | attack | 1 | 3 | Deal damage. | Also gain Shield equal to the output. |
 | **Utility Belt** | Mercenary | utility | 1 | 4 | Forge Fragile [ ! ] tiles into your discard pile: 1 per 8 output (min 1, max 3). Put ! at the end of a word for bonus Spell Power. | Refund 1 Energy. |
 
@@ -422,7 +422,7 @@ v1.7: Blue (Robust) was removed and merged into Red (old blue tiles load as red)
 
 | Relic | Hero | Effect |
 |---|---|---|
-| **Blood Ink** | The Champion | Type letters you **don't have in hand**: each becomes a **Blood tile** (Level 1 Spell Power, counts for Critical and relics, gone after the cast). The cast costs HP by the number of Blood tiles (Fibonacci): **1 → 2 HP, 2 → 3, 3 → 5, 4 → 8, 5 → 13, 6+ → 21**. Keyboard: a letter with no tile left in hand adds a Blood tile; mouse: the 🩸 button next to Cast opens an A–Z picker. The button shows the cost (`🩸 −5`); Cast is disabled if HP − cost ≤ 0 (you can't pay with your last HP). HP is paid when Cast is pressed, before the score sequence (the board preview already counts it); it counts as missing HP for Rage and Berserker's Blood. Off in the tutorial. |
+| **Blood Ink** | The Champion | **Attack weapons only** (Greatsword and any weapon that deals damage directly; not Dumbbell, shields, poison, buff, draw or utility weapons): type letters you **don't have in hand**: each becomes a **Blood tile** (Level 1 Spell Power, counts for Critical and relics, gone after the cast). The cast costs HP by the number of Blood tiles (Fibonacci): **1 → 2 HP, 2 → 3, 3 → 5, 4 → 8, 5 → 13, 6+ → 21**. Keyboard: a letter with no tile left in hand adds a Blood tile; mouse: the 🩸 button next to Cast opens an A–Z picker. The button shows the cost (`🩸 −5`); Cast is disabled if HP − cost ≤ 0 (you can't pay with your last HP). HP is paid when Cast is pressed, before the score sequence (the board preview already counts it); it counts as missing HP for Rage and Berserker's Blood. Switching to a non-attack weapon removes the Blood tiles from the bar and greys out the 🩸 button. Off in the tutorial. |
 | **Quick Gloves** | The Mercenary | After the first word you cast in each combat, draw as many tiles as it used. |
 | **Journal** | The Scholar | The **second time you cast the same word in a combat**, its output is doubled (third time on: normal). The count resets every fight. **Click the Journal** (relic bar) to open its log: every word cast this combat, grouped *Cast once* (next cast doubles), *Cast twice* (already doubled) and *3+ times* (with the count). |
 

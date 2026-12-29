@@ -224,9 +224,9 @@
       "energyCost": 1,
       "critLength": 5,
       "mult": 1,
-      "effect": "Gain Might equal to output ÷ 5 (min 1), +1 for every Blood tile in the word.",
+      "effect": "Gain Might equal to output ÷ 5 (min 1).",
       "critEffect": "Heal HP equal to half the output (at most 25% of your Max HP).",
-      "formula": "might += max(1, floor(output/5)) + bloodTiles; crit: heal min(floor(output/2), floor(maxHp × 0.25)). The Champion's only heal.",
+      "formula": "might += max(1, floor(output/5)); crit: heal min(floor(output/2), floor(maxHp × 0.25)). The Champion's only heal. Can't use Blood tiles.",
       "shopPrice": null
     },
     {
