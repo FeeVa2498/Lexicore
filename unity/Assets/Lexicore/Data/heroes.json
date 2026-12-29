@@ -37,9 +37,9 @@
         "greatsword",
         "dumbbell"
       ],
-      "startingRelic": "blood",
+      "startingRelic": "bloodink",
       "charSelectText": "A grey wolf in a tattered red cape who has won every fight in the wastes, and lost the joy of winning. Somewhere above the clouds waits the one opponent no one has ever beaten.",
-      "playstyle": "Berserker with no shield. Berserker's Blood adds damage the more HP you are missing. A 3-letter Greatsword crit Breaks the enemy (Broken 3) but costs you HP. The Dumbbell builds Might fast, and a 5-letter crit heals 2 × Might. Passive: <b>Adrenaline</b> (below 50% HP: +0.5 Mult).",
+      "playstyle": "Berserker with no shield. <b>Blood Ink</b> lets you type letters you don't have and pay for them in HP. A 3-letter Greatsword crit Breaks the enemy (Broken 3) but costs you HP. The Dumbbell builds Might fast, and a 5-letter crit heals 2 × Might. Passive: <b>Adrenaline</b> (below 50% HP: +0.5 Arcana).",
       "who": "A red wolf who has beaten every rival in the wastes and grown bored of winning.",
       "why": "Looking for a real challenge. Rumor says the master of The Tower has never lost.",
       "ending": {

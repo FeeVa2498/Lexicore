@@ -673,9 +673,9 @@
     "player": {
      "hp": 88,
      "maxHp": 88,
-     "gold": 51,
+     "gold": 43,
      "potions": [
-      "shout"
+      "tonic"
      ]
     },
     "enemies": [
@@ -3552,7 +3552,7 @@
   },
   {
    "id": "c034",
-   "desc": "Paints: red +Might, blue +Robust, gold +1 gold, green +1 draw",
+   "desc": "Paints (v1.7): 2 red = +1 Arcana, 2 gold = +4 gold, green +1 draw",
    "setup": {
     "hero": "scholar",
     "act": 1,
@@ -3598,9 +3598,10 @@
     ],
     "handPaints": {
      "0": "red",
-     "1": "blue",
+     "1": "red",
      "2": "gold",
-     "3": "green"
+     "3": "gold",
+     "4": "green"
     },
     "enemies": [
      {
@@ -3616,11 +3617,11 @@
     "player": {
      "hp": 70,
      "maxHp": 70,
-     "gold": 1,
+     "gold": 4,
      "potions": [],
      "block": 0,
-     "might": 1,
-     "robust": 1,
+     "might": 0,
+     "robust": 0,
      "poison": 0,
      "weaken": 0,
      "broken": 0,
@@ -3635,7 +3636,7 @@
     "enemies": [
      {
       "id": "warden",
-      "hp": 204,
+      "hp": 183,
       "max": 225,
       "block": 0,
       "might": 0,
@@ -3660,7 +3661,8 @@
     },
     "enemyCount": 1,
     "log": [
-     "ZEBRA: 21 × 1 = 21 · CRIT",
+     "Gold paint ×2: +4 gold.",
+     "ZEBRA: 21 × 2 = 42 · CRIT",
      "Critical! +1 Energy next turn."
     ]
    }
@@ -6435,9 +6437,9 @@
      "JAZZ: 113 × 1 = 113",
      "Firewall: the damage cap is reached, your turn ends.",
      "LEXICORE uses Parse.",
-     "4 tile(s) became Cursed: Z E Q A",
+     "4 tile(s) became Cursed: K ? N E",
      "LEXICORE gains 26 Block.",
-     "Syntax Filter: S tiles are worth 0 this turn."
+     "Syntax Filter: F tiles are worth 0 this turn."
     ]
    }
   },
@@ -6637,7 +6639,7 @@
     "enemyCount": 1,
     "log": [
      "Poison deals 4 at the end of your turn.",
-     "4 tile(s) became Slimy: H P S E"
+     "4 tile(s) became Slimy: U I M I"
     ]
    }
   },
@@ -6933,7 +6935,7 @@
     "enemyCount": 1,
     "log": [
      "Smoldering tiles burn you for 2.",
-     "4 tile(s) became Slimy: Z G V U"
+     "4 tile(s) became Slimy: A Y L T"
     ]
    }
   },
@@ -7036,7 +7038,7 @@
     "enemyCount": 1,
     "log": [
      "Condemned C is banished until this fight ends.",
-     "4 tile(s) became Slimy: P A ? K"
+     "4 tile(s) became Slimy: ? O G I"
     ]
    }
   },
@@ -7448,7 +7450,7 @@
     "log": [
      "Gemini Left uses Brace.",
      "Gemini Left gains 16 Block.",
-     "4 tile(s) became Locked: ? F Z X",
+     "4 tile(s) became Locked: U A Q O",
      "Gemini Right uses Pinch.",
      "Gemini Right attacks for 34."
     ]
@@ -7910,7 +7912,7 @@
     },
     "enemyCount": 2,
     "log": [
-     "4 tile(s) became Slimy: ? O S N",
+     "4 tile(s) became Slimy: B V J ?",
      "Sporeling bursts! You are hit by 4 Poisoned.",
      "Sporeling is defeated!"
     ]
@@ -8459,7 +8461,7 @@
      "Prisoner Zero gains 18 Block.",
      "Prisoner Zero gains 2 Might.",
      "Prisoner Zero uses Scream.",
-     "3 tile(s) became Cursed: G F I",
+     "3 tile(s) became Cursed: R M ?",
      "Prisoner Zero attacks for 12."
     ]
    }
@@ -8801,9 +8803,9 @@
     "player": {
      "hp": 70,
      "maxHp": 70,
-     "gold": 47,
+     "gold": 45,
      "potions": [
-      "heal"
+      "ink"
      ]
     },
     "enemies": [
@@ -8824,7 +8826,7 @@
      }
     ],
     "log": [
-     "4 tile(s) became Slimy: F I O Q",
+     "4 tile(s) became Slimy: X H U A",
      "Green Slime takes 5 Poison.",
      "Green Slime is defeated!"
     ]
@@ -9267,7 +9269,7 @@
     },
     "enemyCount": 1,
     "log": [
-     "4 tile(s) became Slimy: S ? J H",
+     "4 tile(s) became Slimy: B C D O",
      "Wind-up Key: +1 Energy."
     ]
    }
@@ -9372,7 +9374,7 @@
     },
     "enemyCount": 1,
     "log": [
-     "4 tile(s) became Slimy: A Q W T"
+     "4 tile(s) became Slimy: ? W P E"
     ]
    }
   },
@@ -10319,7 +10321,7 @@
     "player": {
      "hp": 70,
      "maxHp": 70,
-     "gold": 10,
+     "gold": 11,
      "potions": [],
      "block": 0,
      "might": 0,

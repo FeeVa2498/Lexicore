@@ -14,6 +14,9 @@ namespace Lexicore.Core
         public string LastWord;                              // Parrot: words of the previous cast joined by ","
         public Dictionary<string, int> WordUses = new Dictionary<string, int>(); // Journal: casts of each word key this combat
         public char? BannedLetter;                           // LEXICORE Syntax Filter
+        public string Parity;                                // v1.7 Twin Moons: "odd" or "even" (null = even)
+        public Dictionary<string, int> Hone = new Dictionary<string, int>(); // v1.7 rest-site Hone: weapon id -> times honed (+0.5 Arcana each, max 2)
+        public int HoneOf(string weapon) => Hone.TryGetValue(weapon, out var h) ? h : 0;
         public bool Has(string relic) => Relics.Contains(relic);
     }
 
@@ -36,7 +39,15 @@ namespace Lexicore.Core
         public bool Journal;
         public List<string> Notes = new List<string>();
         public string WordKey => Words == null ? null : string.Join(",", Words);
+        public double BaseArcana;          // weapon Arcana before Hone (or 1 for single tiles)
+        /// <summary>v1.7 score sequence: each Arcana source in the order the prototype adds it (Hone, red paint, relics, Parrot, Adrenaline). Animate these one by one.</summary>
+        public List<ScoreStep> ArcanaSteps = new List<ScoreStep>();
+        /// <summary>Spell Power added on top of the tiles (Might/Robust, '!' bonus), in order.</summary>
+        public List<ScoreStep> SpellSteps = new List<ScoreStep>();
     }
+
+    /// <summary>One line of the score sequence: Source is a relic id, or "hone", "red", "adrenaline", "might", "robust", "bang".</summary>
+    public struct ScoreStep { public string Source; public double Value; public ScoreStep(string s, double v) { Source = s; Value = v; } public override string ToString() => $"{Source} +{Value}"; }
 
     /// <summary>Exact port of the prototype's evaluate(tiles, weapon, check=true).</summary>
     public static class Scoring
@@ -79,10 +90,17 @@ namespace Lexicore.Core
                 R.Valid = true; R.SingleTile = true; R.Letters = new string(letters.ToArray());
                 R.Words = letters.Select((L, i) => L + new string('!', runs[i])).ToList();
                 R.SpellPower = parts.Select((p, i) => Letters.TileChip(p[0], letters[i], ctx.BannedLetter)).Sum();
-                R.Mult = 1;
-                if (k > 0) { R.SpellPower += bangBonus; R.Exclamations = k; }
-                R.Output = R.SpellPower;
-                if (parts.Count == 1 && ctx.Has("monocle")) { R.Mult += 4; R.Fired.Add("monocle"); R.Output = (int)Math.Floor(R.SpellPower * R.Mult); }
+                R.Mult = 1; R.BaseArcana = 1;
+                if (k > 0) { R.SpellPower += bangBonus; R.Exclamations = k; R.SpellSteps.Add(new ScoreStep("bang", bangBonus)); }
+                if (parts.Count == 1)
+                {
+                    // v1.7 single-letter build: Monocle +4, Hermit's Candle +8, Twin Moons on Odd (a single tile counts as 1 letter)
+                    if (ctx.Has("monocle")) { R.Mult += 4; R.Fired.Add("monocle"); R.ArcanaSteps.Add(new ScoreStep("monocle", 4)); }
+                    if (ctx.Has("hermit")) { R.Mult += V17.HermitArcana; R.Fired.Add("hermit"); R.ArcanaSteps.Add(new ScoreStep("hermit", V17.HermitArcana)); }
+                    if (ctx.Has("r1") && ctx.Parity == "odd") { R.Mult += V17.ParityArcana; R.Fired.Add("r1"); R.ArcanaSteps.Add(new ScoreStep("r1", V17.ParityArcana)); }
+                }
+                R.Mult = Round2(R.Mult);
+                R.Output = R.Mult > 1 ? (int)Math.Floor(R.SpellPower * R.Mult) : R.SpellPower;
                 R.Crit = R.Letters.Length + k == w.Sigil;
                 AddFlatBonuses(R, w, ctx);
                 return R;
@@ -123,26 +141,32 @@ namespace Lexicore.Core
             int Chip(Tile t) => t.Ch == '?' ? 0 : Letters.TileChip(t, null, ctx.BannedLetter);
             R.SpellPower = letterTiles.Sum(Chip);
             int statBonus = w.Kind == WeaponKind.Attack ? ctx.Might : w.Kind == WeaponKind.Defense ? ctx.Robust : 0;
-            if (statBonus != 0) R.SpellPower += statBonus;
-            R.Mult = w.Mult;
+            if (statBonus != 0) { R.SpellPower += statBonus; R.SpellSteps.Add(new ScoreStep(w.Kind == WeaponKind.Attack ? "might" : "robust", statBonus)); }
+            // weapon Arcana (+0.5 per Hone), then red paint Arcana by the number of red tiles in the whole cast
+            R.BaseArcana = w.Mult;
+            int hone = ctx.HoneOf(w.Id);
+            R.Mult = Round2(w.Mult + V17.HoneStep * hone);
+            if (hone > 0) R.ArcanaSteps.Add(new ScoreStep("hone", Round2(V17.HoneStep * hone)));
+            int red = tiles.Count(t => t.Paint == Paint.Red);
+            if (red > 0) { double a = V17.PaintArcana(red); R.Mult += a; R.ArcanaSteps.Add(new ScoreStep("red", a)); }
 
             // Mult relics check EACH word of a comma cast on its own; single letters (length 1) don't count
             var ctxs = new List<WordContext>();
             for (int i = 0; i < parts.Count; i++)
             {
                 if (words[i].Length <= 1) continue;
-                ctxs.Add(new WordContext { L = words[i], Sp = parts[i].Select(Chip).ToList(), Debuffed = parts[i].Count(t => t.Debuff != TileDebuff.None), Tags = dict.Tags(words[i]) });
+                ctxs.Add(new WordContext { ParityOdd = ctx.Parity == "odd", L = words[i], Sp = parts[i].Select(Chip).ToList(), Debuffed = parts[i].Count(t => t.Debuff != TileDebuff.None), Tags = dict.Tags(words[i]) });
             }
             foreach (var rid in ctx.Relics)
             {
                 if (!MultRelics.IsMultRelic(rid)) continue;
                 double v = 0; foreach (var c in ctxs) { double x = MultRelics.Bonus(rid, c); if (x != 0) v += x; }
-                if (v != 0) { R.Mult += v; R.Fired.Add(rid); R.RelicMult[rid] = Round2(v); }
+                if (v != 0) { R.Mult += v; R.Fired.Add(rid); R.RelicMult[rid] = Round2(v); R.ArcanaSteps.Add(new ScoreStep(rid, Round2(v))); }
             }
             string key = string.Join(",", words);
-            if (ctx.Has("parrot") && ctx.LastWord != null && ctx.LastWord == key) { R.Mult += 3; R.Fired.Add("parrot"); }
-            if (k > 0) { R.SpellPower += bangBonus; R.Exclamations = k; }
-            if (ctx.Hero == "champion" && ctx.Hp < ctx.MaxHp / 2.0) R.Mult += 0.5;      // Adrenaline
+            if (ctx.Has("parrot") && ctx.LastWord != null && ctx.LastWord == key) { R.Mult += 3; R.Fired.Add("parrot"); R.ArcanaSteps.Add(new ScoreStep("parrot", 3)); }
+            if (k > 0) { R.SpellPower += bangBonus; R.Exclamations = k; R.SpellSteps.Add(new ScoreStep("bang", bangBonus)); }
+            if (ctx.Hero == "champion" && ctx.Hp < ctx.MaxHp / 2.0) { R.Mult += 0.5; R.ArcanaSteps.Add(new ScoreStep("adrenaline", 0.5)); }      // Adrenaline
             R.Crit = R.Letters.Length + k == w.Sigil;                                   // '!' tiles count toward the sigil
             R.Mult = Round2(R.Mult);
             R.Output = (int)Math.Floor(R.SpellPower * R.Mult);

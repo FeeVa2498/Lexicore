@@ -6,6 +6,16 @@ Shared copies live in the Google Drive folder *Lexicore / Doc / New Version* (up
 
 ---
 
+## 2026-12-29 · v1.7 – Paint rework, Blood Ink, Hone, Act events, single-letter build, score sequence
+- **Paints**: **Red** now adds **Arcana** by the number of red tiles in the cast (Fibonacci × 0.5: 1 → +0.5, 2 → +1, 3 → +1.5, 4 → +2.5, 5 → +4, 6+ → +6.5 cap), any weapon, not on single tiles. **Blue removed** (merged into red; old blue tiles load as red). **Gold** gives gold by count (Fibonacci × 2: +2, +4, +6, +10, +16, +26). Green unchanged. **Painter**: up to **3** tiles (was 5).
+- **The Champion's new starter relic: Blood Ink**: type letters you don't have; each becomes a one-use Blood tile; the cast costs 2 / 3 / 5 / 8 / 13 / 21 HP by the number of Blood tiles; can't cost your last HP. 🩸 picker button next to Cast. **Berserker's Blood** is now a common relic.
+- **Rest Site: Hone** (3rd option): one weapon's Arcana +0.5, max 2 per weapon. The only permanent Arcana source.
+- **Act events** on "?" nodes: 55% an unseen event of the current Act, else a mini-game. 5 per Act (Act 1: Carving Tree, Slime Nest, Lost Scribe, Wildflower Meadow, Abandoned Camp; Act 2: Scrap Dealer, Old Printer, Broken Vending Machine, Graffiti Wall, Back-Alley Casino; Act 3: Interrogation Room, Alien Lab, The Escapee, Echo Chamber, Old Armory), The Living Fossil (Acts 1–2), Act 4: Memory Core, Backup Station. New tile **Level 3** (+6 Spell Power, events only).
+- **Single-letter build**: **Twin Moons** asks Odd or Even on pickup (Odd Fang folded into it; a single tile counts as odd). New common relic **Hermit's Candle** (single tile +8 Arcana). **Living Fossil** event makes a tile **Evolving** (+5 Spell Power forever per kill). **Long Scroll** now scales with length (3: +0.5 … 8+: +6.5, was +3 at 7+).
+- **Score sequence**: on Cast the board counts Spell Power tile by tile, then adds each Arcana source one at a time (relic flash + tag), with flames that grow and a tone that rises at every step, then the total slams in (bigger sound and shake when hot). A click speeds it up.
+- Save migration: v1.6 saves keep working (blue → red, Odd Fang → Twin Moons on Odd).
+- GDD v1.7: §4.5 (formula, score sequence), §5, §7.3, §8, §8.1, §8.2, §8.4, §11.3, §11.6, new §11.7 (Act events) and §11.8 (single-letter build), §15.2, §20. Data: `tiles.json`, `relics.json` (− r2, + bloodink, + hermit, blood → common), `heroes.json`, `balance.json`, new **`events.json`**. Unlocks sheet (Heroes, Always Available). Porting guide §4.1, §4.2, §4.11, §4.16, §5.3, §7.1. C#: `Tiles.cs`, `MultRelics.cs`, `Scoring.cs` (+ `ArcanaSteps` / `SpellSteps` for the score sequence), new `V17Rules.cs`; golden scoring regenerated (**1,887 cases, C# 1,887/1,887**), golden combat regenerated (paint scenario updated; reward rolls after a win shifted because the score sequence's screen shake uses randomness).
+
 ## 2026-10-17 · v1.6 – Scholar crit 5, Woodpecker Beak, relics +1, centre score board
 - **Spellbook** (Scholar): Critical length 2 → **5**. Tutorial Critical lesson is now MAGIC (5 letters). Journal unchanged (already ignores single-tile casts).
 - **Journal**: click it to open a log of this combat's words, grouped Cast once / Cast twice / 3+ times.

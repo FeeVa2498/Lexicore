@@ -96,7 +96,12 @@
   "rest": {
     "healPercent": 0.3,
     "sleepingBagBonus": 15,
-    "upgrade": "one letter tile -> Level 2 (+3 Spell Power)"
+    "upgrade": "one letter tile -> Level 2 (+3 Spell Power)",
+    "hone": {
+      "arcanaPerHone": 0.5,
+      "maxPerWeapon": 2,
+      "d": "Third Rest Site option: one weapon's own Arcana +0.5 for the rest of the run (saved as G.hone[weaponId]). Keyboard 3."
+    }
   },
   "shop": {
     "relicPrice": "130-179 x (1 + 0.15*(act-1))",
@@ -125,8 +130,10 @@
       "Paint a random unpainted tile",
       "Zap -10 HP"
     ],
-    "painter": "Paint up to 5 deck tiles with one random colour; reroll the colour for 25 gold, +25 per reroll in the run (G.paintReroll)",
-    "arcadeToken": "With the Arcade Token relic every ? node is the Claw Machine: 2 grabs, magnet claw (pulls everything within 150 px)"
+    "painter": "Paint up to 3 deck tiles with one random colour (red, green or gold); reroll the colour for 25 gold, +25 per reroll in the run (G.paintReroll)",
+    "arcadeToken": "With the Arcade Token relic every ? node is the Claw Machine: 2 grabs, magnet claw (pulls everything within 150 px)",
+    "actEventChance": 0.55,
+    "actEvents": "see events.json"
   },
   "groupHpScaling": {
     "1": 1,

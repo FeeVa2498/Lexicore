@@ -52,12 +52,17 @@
   },
   "paints": {
     "red": {
-      "name": "Red Paint · Might",
-      "d": "+1 Might when played (+1 Spell Power to attack weapons this combat)."
-    },
-    "blue": {
-      "name": "Blue Paint · Robust",
-      "d": "+1 Robust when played (+1 Spell Power to defense weapons this combat)."
+      "name": "Red Paint · Arcana",
+      "d": "Red tiles add Arcana to the word they are in: 1 red → +0.5, 2 → +1, 3 → +1.5, 4 → +2.5, 5 → +4, 6 or more → +6.5. Not for single tiles.",
+      "arcanaByCount": [
+        0,
+        0.5,
+        1,
+        1.5,
+        2.5,
+        4,
+        6.5
+      ]
     },
     "green": {
       "name": "Green Paint · Agility",
@@ -65,8 +70,18 @@
     },
     "gold": {
       "name": "Gold Paint · Fortune",
-      "d": "+1 Gold each time it is played."
-    }
+      "d": "Gold tiles give gold when cast: 1 gold tile → +2, 2 → +4, 3 → +6, 4 → +10, 5 → +16, 6 or more → +26.",
+      "goldByCount": [
+        0,
+        2,
+        4,
+        6,
+        10,
+        16,
+        26
+      ]
+    },
+    "_note": "v1.7: Blue (Robust) was merged into Red; old blue tiles load as red. Red no longer gives Might. Counts are per cast (all tiles of the cast, comma casts included); 6+ uses the last value."
   },
   "tileDebuffs": {
     "slimy": {
@@ -116,5 +131,10 @@
     "level2Note": "always Level 2 with the Laminator relic"
   },
   "shopLetterPool": "AAEEIIOOUURSTLNDCMPBGHKWYFVJXQZ",
-  "fortified": "Positive tile state: never discarded at end of turn, immune to tile debuffs. 10% on reward letters, 15% shop, 15% claw; Tempering Oil consumable (combat only)."
+  "fortified": "Positive tile state: never discarded at end of turn, immune to tile debuffs. 10% on reward letters, 15% shop, 15% claw; Tempering Oil consumable (combat only).",
+  "level3Bonus": 6,
+  "evolving": {
+    "spellPowerPerKill": 5,
+    "d": "Evolving tile (Living Fossil event): every enemy killed by a cast that uses it gives it +5 Spell Power forever (deck tile field evoSP)."
+  }
 }

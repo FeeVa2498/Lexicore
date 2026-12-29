@@ -1,0 +1,485 @@
+{
+  "_notes": [
+    "v1.7 Act events, shown on '?' map nodes. When a '?' node opens: with the Arcade Token relic it is always the Claw Machine; otherwise, if the current Act still has events this run has not seen, 55% chance of a random unseen Act event, else one of the 4 mini-games (balance.json events.pool).",
+    "Each event is seen at most once per run (G.evSeen). The Living Fossil can appear in Act 1 or Act 2. Act 4 has one '?' node.",
+    "'requires' is the prototype's enable condition (JS) for the option; a disabled option is shown greyed out. 'Leave' is always available.",
+    "Tile pickers let the player choose any eligible deck tile ('letter tile' = A–Z, not ? ! ,). Level 3 = +6 Spell Power (only from events). Evolving: every enemy killed by a cast that uses the tile adds +5 Spell Power to it forever (saved on the deck tile as evoSP).",
+    "'Choose 1 of 3 relics' and 'random relic' use the common relic pool (no starter or boss relics, unlocked only). If the pool is empty the player gets 60 gold instead."
+  ],
+  "chance": 0.55,
+  "events": [
+    {
+      "id": "carvetree",
+      "acts": [
+        1
+      ],
+      "name": "The Carving Tree",
+      "host": "The Carving Tree",
+      "art": "thornbloom",
+      "hostLine": "Every letter carved in me grows a little stronger.",
+      "text": "An old oak stands alone in the field. Its bark is covered in letters carved before the war, and the grooves still glow faintly.",
+      "options": [
+        {
+          "label": "Carve deep",
+          "effect": "A letter tile of your choice becomes Level 3 (+6 Spell Power). Lose 6 HP.",
+          "requires": "G.hp>6&&G.deck.some(evLetters(t=>t.lvl<3))"
+        },
+        {
+          "label": "Rest in the shade",
+          "effect": "Heal 12 HP."
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "slimenest",
+      "acts": [
+        1
+      ],
+      "name": "Slime Nest",
+      "host": "A sleepy slime",
+      "art": "slime",
+      "hostLine": "Blub… blub…",
+      "text": "A nest of slimes sleeps in a puddle of goo. Something shiny is stuck at the bottom, and loose coins glitter around the edges.",
+      "options": [
+        {
+          "label": "Reach inside",
+          "effect": "Gain a random relic. Lose 10 HP.",
+          "requires": "G.hp>10"
+        },
+        {
+          "label": "Scrape the edges",
+          "effect": "+35 gold."
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "scribe",
+      "acts": [
+        1
+      ],
+      "name": "The Lost Scribe",
+      "host": "A lost scribe",
+      "art": "owlhost",
+      "hostLine": "Hoo… which way is the Tower?",
+      "text": "An old owl with ink-stained feathers is lost on the road. He offers to fix your letters in exchange for a little help.",
+      "options": [
+        {
+          "label": "Pay 50 gold",
+          "effect": "He re-inks 2 tiles of your choice to Level 2.",
+          "requires": "G.gold>=50&&G.deck.some(evLetters(t=>t.lvl===1))"
+        },
+        {
+          "label": "Trade a consumable",
+          "effect": "Give him one consumable. He erases 1 tile from your deck.",
+          "requires": "G.potions.length>0&&G.deck.length>5"
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "meadow",
+      "acts": [
+        1
+      ],
+      "name": "Wildflower Meadow",
+      "host": "Bushy the Squirrel",
+      "art": "squirrel",
+      "hostLine": "These petals stain everything. Lovely, isn't it?",
+      "text": "The meadow is full of crushed petals that stain everything they touch. Pick a colour and press two tiles into the flowers.",
+      "options": [
+        {
+          "label": "Red petals",
+          "effect": "Paint 2 tiles of your choice: Arcana.",
+          "requires": "G.deck.some(evLetters())"
+        },
+        {
+          "label": "Gold petals",
+          "effect": "Paint 2 tiles of your choice: Fortune.",
+          "requires": "G.deck.some(evLetters())"
+        },
+        {
+          "label": "Green petals",
+          "effect": "Paint 2 tiles of your choice: Agility.",
+          "requires": "G.deck.some(evLetters())"
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "camp",
+      "acts": [
+        1
+      ],
+      "name": "Abandoned Camp",
+      "host": "Abandoned Camp",
+      "art": "campfire",
+      "hostLine": "The embers are still warm.",
+      "text": "Someone left in a hurry. A backpack hangs on a branch, and a dry bedroll lies next to the cold fire.",
+      "options": [
+        {
+          "label": "Take the backpack",
+          "effect": "A random consumable and a random [ ? ], [ ! ] or [ , ] tile."
+        },
+        {
+          "label": "Take the bedroll",
+          "effect": "+5 Max HP."
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "fossil",
+      "acts": [
+        1,
+        2
+      ],
+      "name": "The Living Fossil",
+      "host": "The Living Fossil",
+      "art": "turtle",
+      "hostLine": "I have waited ten thousand years to teach someone how to grow.",
+      "text": "A fossil hums inside the rock, still alive after ten thousand years. It offers to share its secret with one of your letters: evolution.",
+      "options": [
+        {
+          "label": "Touch the fossil",
+          "effect": "A letter tile of your choice becomes Evolving: every enemy killed by a cast that uses it gives it +5 Spell Power forever.",
+          "requires": "G.deck.some(evLetters(t=>!t.evo))"
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "scraprat",
+      "acts": [
+        2
+      ],
+      "name": "Scrap Dealer",
+      "host": "Nibbs the Scrap Rat",
+      "art": "rat2",
+      "hostLine": "Everything's for sale, friend. Everything!",
+      "text": "A rat with a cart full of junk blocks the alley. He sniffs at your relics with great interest.",
+      "options": [
+        {
+          "label": "Swap a relic",
+          "effect": "Give 1 relic (not your starter). Choose 1 of 3 random relics.",
+          "requires": "evNonStarterRelics().length>0"
+        },
+        {
+          "label": "Sell a relic",
+          "effect": "+100 gold for 1 relic (not your starter).",
+          "requires": "evNonStarterRelics().length>0"
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "printer",
+      "acts": [
+        2
+      ],
+      "name": "The Old Printer",
+      "host": "The Old Printer",
+      "art": "repairbot",
+      "hostLine": "PAPER JAM… JUST KIDDING. INSERT COIN.",
+      "text": "A printing press still runs in the ruins of a newspaper office. The ink is fresh. Nobody knows who keeps filling it.",
+      "options": [
+        {
+          "label": "Copy a tile · 60 gold",
+          "effect": "Add an exact copy of a tile (level and paint) to your deck.",
+          "requires": "G.gold>=60"
+        },
+        {
+          "label": "Print in bold · 90 gold",
+          "effect": "A letter tile of your choice becomes Level 3.",
+          "requires": "G.gold>=90&&G.deck.some(evLetters(t=>t.lvl<3))"
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "vending",
+      "acts": [
+        2
+      ],
+      "name": "Broken Vending Machine",
+      "host": "Vending machine",
+      "art": "robocoon",
+      "hostLine": "*bzzt* THANK YOU FOR YOUR PURCHASE *bzzt*",
+      "text": "A vending machine still blinks in a dead mall. The buttons work. Mostly.",
+      "options": [
+        {
+          "label": "Insert 25 gold",
+          "effect": "A random consumable. You can buy up to 3, and each costs 15 more.",
+          "requires": "(EVS.buys||0)<3&&G.gold>=25+15*(EVS.buys||0)&&G.potions.length<maxPotions()",
+          "repeatable": true
+        },
+        {
+          "label": "Kick it",
+          "effect": "A random consumable. Lose 7 HP.",
+          "requires": "!EVS.kicked&&G.hp>7&&G.potions.length<maxPotions()",
+          "repeatable": true
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "graffiti",
+      "acts": [
+        2
+      ],
+      "name": "Graffiti Wall",
+      "host": "Rascal",
+      "art": "raccoon",
+      "hostLine": "Leave your mark! Everybody does.",
+      "text": "A raccoon covered in spray paint guards a wall full of tags. Old spells hide between the doodles.",
+      "options": [
+        {
+          "label": "Tag your name",
+          "effect": "A letter tile of your choice becomes Level 3. Lose 6 Max HP.",
+          "requires": "G.maxHp>16&&G.deck.some(evLetters(t=>t.lvl<3))"
+        },
+        {
+          "label": "Spray wildly",
+          "effect": "3 random tiles get random paint."
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "casino",
+      "acts": [
+        2
+      ],
+      "name": "Back-Alley Casino",
+      "host": "Lucky the Fox",
+      "art": "foxhost",
+      "hostLine": "Double or nothing, darling!",
+      "text": "Lucky runs a table in the back of a ruined bar. The cards look marked, but the gold looks real.",
+      "options": [
+        {
+          "label": "Bet 50 gold",
+          "effect": "50%: win 110 gold. 50%: lose the bet.",
+          "requires": "G.gold>=50"
+        },
+        {
+          "label": "Bet a relic",
+          "effect": "50%: gain 2 random relics. 50%: lose the relic.",
+          "requires": "evNonStarterRelics().length>0"
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "interrogation",
+      "acts": [
+        3
+      ],
+      "name": "Interrogation Room",
+      "host": "An empty chair",
+      "art": "warden",
+      "hostLine": "The recorder is still running.",
+      "text": "Files about the Prisoners are scattered on the table. Reading them would teach you a lot, and cost you some peace of mind.",
+      "options": [
+        {
+          "label": "Read the files",
+          "effect": "Choose 1 of 3 relics. Lose 10 Max HP.",
+          "requires": "G.maxHp>20"
+        },
+        {
+          "label": "Burn the files",
+          "effect": "Remove 2 tiles from your deck.",
+          "requires": "G.deck.length>6"
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "lab",
+      "acts": [
+        3
+      ],
+      "name": "Alien Lab",
+      "host": "Specimen 7",
+      "art": "brainjar",
+      "hostLine": "Volunteer? Excellent. Hold still.",
+      "text": "Jars bubble on every shelf. A brain in a jar offers you two experiments. It promises they are mostly safe.",
+      "options": [
+        {
+          "label": "Inject the serum",
+          "effect": "A letter tile of your choice turns into a random rare letter (Q, Z, X or J) at Level 2.",
+          "requires": "G.deck.some(evLetters())"
+        },
+        {
+          "label": "Drink the sample",
+          "effect": "50%: +10 Max HP. 50%: −8 Max HP."
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "escapee",
+      "acts": [
+        3
+      ],
+      "name": "The Escapee",
+      "host": "A prisoner",
+      "art": "prisoner",
+      "hostLine": "Please… the guards are coming.",
+      "text": "A captured alien has slipped out of its cell. It begs you to hold the door while it runs.",
+      "options": [
+        {
+          "label": "Help it · −15 HP",
+          "effect": "Gain a random relic.",
+          "requires": "G.hp>15"
+        },
+        {
+          "label": "Turn it in",
+          "effect": "+80 gold."
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "echo",
+      "acts": [
+        3
+      ],
+      "name": "Echo Chamber",
+      "host": "The Echo",
+      "art": "moth",
+      "hostLine": "…echo… echo… echo…",
+      "text": "A round room where every sound comes back twice. Speak a letter, or just listen.",
+      "options": [
+        {
+          "label": "Speak a letter",
+          "effect": "Choose a letter tile: add 2 copies of that letter (Level 1) to your deck.",
+          "requires": "G.deck.some(evLetters())"
+        },
+        {
+          "label": "Listen",
+          "effect": "2 random Level 1 letter tiles become Level 2."
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "armory",
+      "acts": [
+        3
+      ],
+      "name": "Old Armory",
+      "host": "A rusty knight",
+      "art": "knight",
+      "hostLine": "Take what you need. I won't be using it.",
+      "text": "Racks of old-world weapons line the walls, guarded by an empty suit of armour.",
+      "options": [
+        {
+          "label": "Swap a weapon",
+          "effect": "Trade one of your weapons for a random Altar weapon you don't have.",
+          "requires": "ALTAR_POOL.some(w=>!G.weapons.includes(w))"
+        },
+        {
+          "label": "Raid the crates · 100 gold",
+          "effect": "Gain a random relic.",
+          "requires": "G.gold>=100"
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "memcore",
+      "acts": [
+        4
+      ],
+      "name": "Memory Core",
+      "host": "MEMORY CORE",
+      "art": "robohost",
+      "hostLine": "UPLOAD COMPLETE IN 3… 2…",
+      "text": "A humming core stores the memories of every climber who came before you. It offers to share them, for a price.",
+      "options": [
+        {
+          "label": "Absorb the memories",
+          "effect": "3 random Level 1 letter tiles become Level 2. Lose 10% of your Max HP."
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    },
+    {
+      "id": "backup",
+      "acts": [
+        4
+      ],
+      "name": "Backup Station",
+      "host": "BACKUP STATION",
+      "art": "robohost",
+      "hostLine": "SELECT ONE SERVICE.",
+      "text": "An old maintenance station still has power. It can repair you, or give you one of its spare parts.",
+      "options": [
+        {
+          "label": "Full repair",
+          "effect": "Heal to full HP."
+        },
+        {
+          "label": "Salvage a part",
+          "effect": "Gain a random relic."
+        },
+        {
+          "label": "Leave",
+          "effect": "Nothing happens."
+        }
+      ]
+    }
+  ]
+}

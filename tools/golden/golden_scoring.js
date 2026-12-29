@@ -1,5 +1,5 @@
 // Golden test generator: runs the REAL prototype's evaluate() and records the expected scoring results.
-const {chromium}=require('playwright'); const fs=require('fs');
+let PW; try{ PW=require('playwright'); }catch(e){ PW=require('playwright-core'); } const {chromium}=PW; const fs=require('fs');
 const OUT=process.argv[2]||'golden_scoring.json';
 
 // ---- case definitions (inputs only; expected values come from the prototype) ----
@@ -7,16 +7,16 @@ const T=(s,mods={})=>[...s].map((ch,i)=>Object.assign({ch},mods[i]||{}));      /
 const words=["CAT","DOG","QUIZ","JAZZ","ZEBRA","OCTOPUS","BANANA","STRENGTH","AA","AUDIO","RED","CRIMSON","BAKER","WOLVES","MICE","RUN","HAPPY",
   "LLAMA","EERIE","ANNA","TOOTH","OXEN","PILOTS","XYZQ","FUCK","DUMBASS","FVCK","SH!T","NIGERIA","SO","GO","AXE","EAGLE","WIZARD","QUEEN"];
 const weapons=["sword","greatsword","shield","dagger","drum","midas","slam","lance"];
-const multRelics=["r1","r2","r3","r4","r5","r6","r7","r8","r9","r10","r11","r12","r13","r14","r15","r16","r17","nametag","actionfig","moodring","swearjar","lens","fieldguide","jobboard","paintchart"];
+const multRelics=["r1","r3","r4","r5","r6","r7","r8","r9","r10","r11","r12","r13","r14","r15","r16","r17","nametag","actionfig","moodring","swearjar","lens","fieldguide","jobboard","paintchart"];
 const cases=[]; let id=0; const add=c=>cases.push({id:"s"+String(++id).padStart(4,"0"),...c});
-const base={relics:[],hero:"scholar",hp:70,maxHp:70,gold:0,might:0,robust:0,block:0,lastWord:null,wordUses:{}};
+const base={relics:[],hero:"scholar",hp:70,maxHp:70,gold:0,might:0,robust:0,block:0,lastWord:null,wordUses:{},parity:null,hone:{}};
 
 // 1) every word with every weapon, no relics
 for(const w of words) for(const wp of weapons) add({...base,weapon:wp,tiles:T(w)});
 // 2) every Mult relic alone on every word (Spellbook)
 for(const r of multRelics) for(const w of words) add({...base,weapon:"sword",relics:[r],tiles:T(w)});
 // 3) relic combos
-const combos=[["r1","r15","fieldguide"],["r4","r5","r9","r11"],["nametag","actionfig","moodring"],["r6","r8","mirror?"].filter(x=>x!=="mirror?"),["swearjar","r14","r2"],["lens","r10","r12"],["r3","r16","r17","r13"]];
+const combos=[["r1","r15","fieldguide"],["r4","r5","r9","r11"],["nametag","actionfig","moodring"],["r6","r8","mirror?"].filter(x=>x!=="mirror?"),["swearjar","r14","r1"],["lens","r10","r12"],["r3","r16","r17","r13"]];
 for(const cmb of combos) for(const w of words) add({...base,weapon:"sword",relics:cmb,tiles:T(w)});
 // 4) comma casts, single tiles, ! tiles, invalid shapes
 const shapes=["CAT,DOG","BIG,CAT","CAT,CAT","CAT,A","A,B","U","U!!","A!,B!","CAT!","CAT!!","CAT!!!!","DOG!,CAT!!","C!AT",",CAT","CAT,","!","!!!","Q","Z!!!","RED,BLUE,PINK","WOLF,MICE","SO!,GO!"];
@@ -48,17 +48,29 @@ add({...base,weapon:"sword",relics:["journal","blood"],hero:"champion",hp:40,max
 // 9) crit lengths with ! (sigil counts letters and !)
 for(const [wp,s] of [["sword","GO"],["sword","G!"],["greatsword","SAW"],["greatsword","SAW!"],["greatsword","HI!"],["greatsword","U!!"],["shield","BEAR"],["shield","BEA!"],["drum","BEAR"],["dumbbell","ZEBRA"],["dumbbell","ZEBR!"],["slam","ABANDONED"],["lance","BANANA"],["dagger","CAT"],["dagger","CA,T"]]) add({...base,weapon:wp,tiles:T(s)});
 
+// 10) v1.7: Twin Moons parity, red paint Arcana, Level 3, Evolving, Hone, Hermit's Candle, Long Scroll by length
+for(const par of ["odd","even"]) for(const s of ["CAT","WORD","ZEBRA","BANANA","U","U!!","A,B","CAT,DOG","OCTOPUS"]) add({...base,weapon:"sword",relics:["r1"],parity:par,tiles:T(s)});
+for(const s of ["CAT","DOG","ZEBRA","BANANA","OCTOPUS","STRENGTH","CHAMPIONS","AA","CAT,DOG"]) add({...base,weapon:"sword",relics:["r11"],tiles:T(s)});
+{ const red=n=>Object.fromEntries(Array.from({length:n},(_,i)=>[i,{paint:"red"}]));
+  for(const [s,n] of [["CAT",1],["CAT",2],["CAT",3],["ZEBRA",4],["ZEBRA",5],["BANANA",6],["OCTOPUS",7],["STRENGTH",3],["Q",1],["U!!",1],["CAT,DOG",4]])
+    for(const rel of [[],["r1"]]) add({...base,weapon:"sword",relics:rel,parity:"odd",tiles:T(s,red(n))});
+  add({...base,weapon:"sword",tiles:T("CAT",{0:{paint:"gold"},1:{paint:"green"},2:{paint:"red"}})}); }
+for(const [s,m] of [["Q",{0:{lvl:3}}],["CAT",{0:{lvl:3},1:{lvl:2}}],["Q",{0:{evo:true,evoSP:15}}],["CAT",{2:{evo:true,evoSP:5,lvl:3}}],["Q!",{0:{evo:true,evoSP:20}}],["CAT",{1:{deb:"slimy",lvl:3}}]])
+  for(const rel of [[],["monocle","hermit"]]) add({...base,weapon:"sword",relics:rel,tiles:T(s,m)});
+for(const h of [1,2]) for(const wp of ["sword","shield","drum","greatsword"]) for(const s of ["CAT","ZEBRA","U"]) add({...base,weapon:wp,hone:{[wp]:h},relics:["r4"],tiles:T(s)});
+for(const rel of [["hermit"],["monocle","hermit"],["monocle","hermit","r1"],["hermit","r4","r11"]]) for(const s of ["Q","Z!!","A,B","CAT","U"]) add({...base,weapon:"greatsword",relics:rel,parity:"odd",tiles:T(s)});
+
 (async()=>{
-  const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1600,height:900}}); await p.emulateMedia({reducedMotion:'reduce'});
+  const b=await chromium.launch(process.env.PW_CHROMIUM?{executablePath:process.env.PW_CHROMIUM}:{}); const p=await b.newPage({viewport:{width:1600,height:900}}); await p.emulateMedia({reducedMotion:'reduce'});
   const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file://'+require('path').resolve(process.argv[3]||__dirname+'/../../index.html')); await p.evaluate(()=>localStorage.setItem('lexspire-tutorial-done','1')); await p.reload(); await p.waitForTimeout(1200);
   const res=await p.evaluate(async(cases)=>{
     closeSplash(); newRun("scholar"); startCombat(["slime"],"elite"); await new Promise(r=>setTimeout(r,800));
     const out=[]; let uid=900000;
     for(const c of cases){
-      G.hero=c.hero; G.hp=c.hp; G.maxHp=c.maxHp; G.gold=c.gold; G.relics=c.relics.slice(); G.lastWord=c.lastWord;
+      G.hero=c.hero; G.hp=c.hp; G.maxHp=c.maxHp; G.gold=c.gold; G.relics=c.relics.slice(); G.lastWord=c.lastWord; G.parity=c.parity||null; G.hone={...(c.hone||{})};
       C.p.might=c.might; C.p.robust=c.robust; C.p.block=c.block; C.wordUses={...c.wordUses}; C.banLetter=null;
-      const tiles=c.tiles.map(t=>({uid:uid++,ch:t.ch,lvl:t.lvl||1,paint:t.paint||null,deb:t.deb?{t:t.deb,n:t.deb==="lock"?2:t.deb==="condemn"?1:0}:null,fragile:false}));
+      const tiles=c.tiles.map(t=>({uid:uid++,ch:t.ch,lvl:t.lvl||1,paint:t.paint||null,...(t.evo?{evo:true,evoSP:t.evoSP||0}:{}),deb:t.deb?{t:t.deb,n:t.deb==="lock"?2:t.deb==="condemn"?1:0}:null,fragile:false}));
       const R=evaluate(tiles,WEAPONS[c.weapon],true);
       out.push({id:c.id, expected: R.valid?{valid:true,spellPower:R.chips,mult:R.mult,output:R.total,crit:!!R.crit,singleTile:!!R.fallback,words:R.words||null,
         resolvedWildcards:Object.keys(R.resolved).length?tiles.filter(t=>R.resolved[t.uid]).map(t=>R.resolved[t.uid]).join(""):null,
@@ -72,7 +84,8 @@ for(const [wp,s] of [["sword","GO"],["sword","G!"],["greatsword","SAW"],["greats
   fs.writeFileSync(OUT,JSON.stringify({
     _about:["Golden scoring cases generated by running evaluate() in the Lexicore prototype (build of "+new Date().toISOString().slice(0,10)+").",
       "Each case: the cast state (hero, HP, gold, relics, Might/Robust/Shield, Journal word uses, Parrot last word) + the tiles on the sigil bar + the weapon. 'expected' is what the prototype returned.",
-      "Tiles: ch = letter, '?' wildcard, '!' exclamation, ',' comma. lvl 2 = +3 Spell Power. deb = tile debuff (slimy scores 0; any deb counts for Cracked Lens). paint does not change scoring.",
+      "Tiles: ch = letter, '?' wildcard, '!' exclamation, ',' comma. lvl 2 = +3 Spell Power, lvl 3 = +6. evo/evoSP = Evolving tile, its evoSP is added to its Spell Power. deb = tile debuff (slimy scores 0; any deb counts for Cracked Lens). paint red = Arcana by red tiles in the word (0.5,1,1.5,2.5,4,6.5) except single-tile casts; other paints do not change scoring.",
+      "parity = Twin Moons choice (odd/even; a single tile counts as odd). hone = {weapon: times honed}: +0.5 weapon Arcana each.",
       "spellPower = chips after Might/Robust and ! bonus; output = floor(spellPower x mult) + Midas/Shield Slam/Berserker's Blood, then x2 for Journal. Echo Draught and Too Tall are applied later in cast(), not here.",
       "A C# port passes when every case returns the same valid/spellPower/mult/output/crit/words/relicsFired. 'reason' strings are informative only."],
     count:full.length, cases:full},null,1));

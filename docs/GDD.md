@@ -1,6 +1,6 @@
 # LEXICORE — Game Design Document
 
-> Version 1.6 (based on the playable prototype, 17 October 2026). Changes: see CHANGELOG.
+> Version 1.7 (based on the playable prototype, 29 December 2026). Changes: see CHANGELOG.
 > Playable prototype: https://feeva2498.github.io/Lexicore/
 > Data files: `../data/*.json` (generated from the prototype; treat them as the source of truth for numbers)
 
@@ -184,11 +184,15 @@ A cast is the sequence of tiles on the sigil bar:
 ### 4.5 Scoring
 
 ```
-Spell Power = Σ tile Spell Power (wildcards = 0, Slimy tiles = 0)
+Spell Power = Σ tile Spell Power (wildcards = 0, Slimy tiles = 0; Level 2 +3, Level 3 +6, Evolving + its evoSP)
             + Might   (attack weapons only)   or   + Robust (defense weapons only)
             + Exclamation bonus (consecutive ! at the end: +2, +4, +6, +10, +16, +26, +42 … cumulative)
 
-Mult        = weapon Mult (×1) + Σ relic Mult bonuses, checked word by word (+0.5 Adrenaline for The Champion below 50% HP)
+Mult        = weapon Mult (×1, +0.5 per Hone, §11.3)
+            + red paint Arcana (by red tiles in the cast: 1 → +0.5, 2 → +1, 3 → +1.5, 4 → +2.5, 5 → +4, 6+ → +6.5)
+            + Σ relic Mult bonuses, checked word by word
+            + 3 Parrot, + 0.5 Adrenaline for The Champion below 50% HP
+Single-tile casts: Mult 1 (+4 Monocle, +8 Hermit's Candle, +1.7 Twin Moons on Odd); weapon Arcana, Hone and red paint do not apply.
 
 Output      = floor(Spell Power × Mult)
             × 2 if Journal applies (2nd cast of this exact word this combat)
@@ -200,7 +204,7 @@ Output      = floor(Spell Power × Mult)
 
 - **Comma casts and relics**: every word of a comma cast is checked by the Mult relics **on its own**, and the bonuses add up. CAT,CAT with Dusk Glyph (ends with T–Z) gets +0.5 twice = +1. Single letters inside a comma cast (CAT,A) don't trigger word relics.
 
-- **Letter values** (Level 1): A2 B4 C4 D3 E2 F5 G3 H5 I2 J9 K6 L2 M4 N2 O2 P4 Q11 R2 S2 T2 U2 V5 W5 X9 Y5 Z11. **Level 2** tiles add +3.
+- **Letter values** (Level 1): A2 B4 C4 D3 E2 F5 G3 H5 I2 J9 K6 L2 M4 N2 O2 P4 Q11 R2 S2 T2 U2 V5 W5 X9 Y5 Z11. **Level 2** tiles add +3, **Level 3** tiles (events only) add +6.
 - The **score board** previews Spell Power, Mult (Arcana), output and every bonus that fired (tooltip), *before* casting. It sits above the sigil box (below it in the Gemini fight, where the sigil box is at the top). Each number grows in **3 tiers**:
 
 | Tier | Spell Power | Arcana | Look |
@@ -209,7 +213,15 @@ Output      = floor(Spell Power × Mult)
 | 2 | 21–50 | 11–20 | Bigger; a crayon starburst spins slowly behind it and the chip glows |
 | 3 | 51+ | 21+ | Biggest; two starbursts spin fast in opposite directions, the chip shakes and glyph sparks (✦ ✧) rise off it |
 
-  A number that climbs a tier pops (scale bump). On Cast the board slams (scales up), holds the numbers for ~0.75 s and fades upward. Deliberately not flames, so it doesn't read as *Balatro*.
+  A number that climbs a tier pops (scale bump).
+
+- **Score sequence (v1.7)**: pressing Cast no longer shows the result at once. The board counts it up in order, and inputs are blocked until it ends (a click speeds the rest up ~7×; all timings scale with reduced motion):
+  1. **Spell Power**, tile by tile: each tile on the sigil bar hops and glows while its value is added (≈45–110 ms per tile, faster for long words), with a soft rising tick.
+  2. **Spell Power bonuses**: Might/Robust and the `!` bonus, each as a tag under the board (`Might +3`).
+  3. **Arcana, one source at a time** (`R.steps`, same order as the formula: Hone, red paint, each relic in relic-bar order, Parrot, Adrenaline; for single tiles Monocle, Hermit's Candle, Twin Moons). Each step flashes its relic in the relic bar, adds a tag with the relic icon and value under the board (`Vowel Prism +4.35`) and bumps the Arcana number. **Every step adds heat**: crayon flames behind the board grow taller and wider (7 flickering tongues), and a **rising tone** plays (whole-tone steps up from G4, louder and with an added fifth as it climbs). Steps speed up slightly as they pile up (300 → 150 ms).
+  4. **×2 steps** (Journal, Echo Draught) add 2 heat each.
+  5. **Total**: counts up from 0 with an ease-in, then slams in (overshoot scale). Crit adds 2 heat, output ≥ 80 adds 1, ≥ 200 adds 2. The slam sound is a low drop + noise burst + a chord whose pitch and number of notes grow with heat; at heat ≥ 5 the screen shakes. Then the cast resolves as before (board fades upward).
+  Heat tiers for the glow: 0–1 none, 2–4 small, 5–8 medium (numbers glow), 9+ large (total glows orange).
 
 ### 4.6 Critical
 
@@ -297,7 +309,7 @@ All heroes start with 99 gold, 1 Healing Draught and the 34-tile deck. They shar
 | Hero | Max HP | Starting weapons | Starting relic | Character-select text |
 |---|---|---|---|---|
 | **The Scholar** (cat, colour #3a86ff) | 70 | Spellbook, Barrier | Journal | A wise cat with a thirst for knowledge that no library could ever quench. Every book in the wastes has been read. Only The Tower, which no one has ever conquered, still keeps its secrets. |
-| **The Champion** (wolf, colour #e63946) | 88 | Greatsword, Dumbbell | Berserker's Blood | A grey wolf in a tattered red cape who has won every fight in the wastes, and lost the joy of winning. Somewhere above the clouds waits the one opponent no one has ever beaten. |
+| **The Champion** (wolf, colour #e63946) | 88 | Greatsword, Dumbbell | Blood Ink | A grey wolf in a tattered red cape who has won every fight in the wastes, and lost the joy of winning. Somewhere above the clouds waits the one opponent no one has ever beaten. |
 | **The Mercenary** (rat2, colour #57cc4d) | 60 | Parrying Dagger, Utility Belt | Quick Gloves | A hooded rat who never asks why, only how much. The contract is simple: climb The Tower and remove whatever sits at the top. Nobody who took it has ever come back to collect. |
 
 **The Champion's passive**
@@ -306,7 +318,7 @@ All heroes start with 99 gold, 1 Healing Draught and the 34-tile deck. They shar
 
 **Design intent**
 - *Scholar*: balanced, medium/long words, rewarded for re-using strong words (Journal).
-- *Champion*: high HP, no shield, self-damage for power; short brutal words; plays near low HP.
+- *Champion*: high HP, no shield, pays HP for power (Blood Ink letters, Greatsword crit); plays near low HP, where Adrenaline and Berserker's Blood (if found) pay off.
 - *Mercenary*: tempo; many short 1-Energy casts; `!` stacking; chains Criticals.
 
 ---
@@ -372,15 +384,19 @@ All heroes start with 99 gold, 1 Healing Draught and the 34-tile deck. They shar
 
 ### 7.3 Tile upgrades and paints
 
+- **Level 3**: +6 Spell Power. Only from Act events (Carving Tree, Old Printer, Graffiti Wall). Gold glow and a small "III" mark on the tile.
+- **Evolving** (Living Fossil event, one tile per run in practice): every enemy killed by a cast that uses the tile gives it **+5 Spell Power forever** (stored on the deck tile as `evoSP`; a green dashed outline and a `+N` badge show it). Several kills by one cast count separately (Flame Lance spread, Thorns, Rubber Stamp count as long as the enemy died during that cast).
+- **Blood tiles** (Blood Ink, The Champion): see §8.1. Dark red with a blood drop; never in the deck.
 - **Level 2**: +3 Spell Power. From Rest Sites (upgrade 1 tile), reward rolls (20% chance), shop tiles (22%), claw machine (25%), the wheel, Seeker's Lantern / Rune Chisel crits and the Clarity Draught (the last three only for the current combat).
 - **Paints** (one per tile, applied by rewards/shop/wheel):
 
 | Paint | When the tile is cast |
 |---|---|
-| Red (Might) | +1 Might |
-| Blue (Robust) | +1 Robust |
-| Green (Agility) | Draw +1 tile |
-| Gold (Fortune) | +1 gold |
+| Red (Arcana) | Adds **Arcana** to the cast by the number of red tiles in it (Fibonacci × 0.5): 1 → +0.5, 2 → +1, 3 → +1.5, 4 → +2.5, 5 → +4, **6+ → +6.5** (cap). Not on single-tile casts. Any weapon. |
+| Green (Agility) | Draw +1 tile per green tile |
+| Gold (Fortune) | Gold by the number of gold tiles in the cast (Fibonacci × 2): 1 → +2, 2 → +4, 3 → +6, 4 → +10, 5 → +16, 6+ → +26. Works on single tiles too. |
+
+v1.7: Blue (Robust) was removed and merged into Red (old blue tiles load as red). Red no longer gives Might.
 
 ### 7.4 Getting and removing tiles
 
@@ -396,7 +412,7 @@ All heroes start with 99 gold, 1 Healing Draught and the 34-tile deck. They shar
 
 - Relic slots are **unlimited**; the relic bar shrinks its icons as it fills.
 - Categories:
-  - **Mult relics** (25: 17 letter-pattern + 8 word-type/special, §8.2): add Mult when a condition on the cast is met. Never apply to single-tile casts (except Monocle).
+  - **Mult relics** (24: 16 letter-pattern + 8 word-type/special, §8.2): add Mult when a condition on the cast is met. Never apply to single-tile casts (except Monocle, Hermit's Candle and Twin Moons on Odd).
   - **Tile-grant relics** (3): add special tiles to the deck.
   - **Common relics** (35): utility and economy effects.
   - **Starter relics** (3): one per hero; never found elsewhere.
@@ -407,7 +423,7 @@ All heroes start with 99 gold, 1 Healing Draught and the 34-tile deck. They shar
 
 | Relic | Hero | Effect |
 |---|---|---|
-| **Berserker's Blood** | The Champion | Your attacks deal **+1 damage for every 4 HP you are missing** (added after Mult; shown in the score tooltip). |
+| **Blood Ink** | The Champion | Type letters you **don't have in hand**: each becomes a **Blood tile** (Level 1 Spell Power, counts for Critical and relics, gone after the cast). The cast costs HP by the number of Blood tiles (Fibonacci): **1 → 2 HP, 2 → 3, 3 → 5, 4 → 8, 5 → 13, 6+ → 21**. Keyboard: a letter with no tile left in hand adds a Blood tile; mouse: the 🩸 button next to Cast opens an A–Z picker. The button shows the cost (`🩸 −5`); Cast is disabled if HP − cost ≤ 0 (you can't pay with your last HP). HP is paid after the score sequence, before the weapon resolves; it counts as missing HP for Adrenaline and Berserker's Blood. Off in the tutorial. |
 | **Quick Gloves** | The Mercenary | After the first word you cast in each combat, draw as many tiles as it used. |
 | **Journal** | The Scholar | The **second time you cast the same word in a combat**, its output is doubled (third time on: normal). The count resets every fight. **Click the Journal** (relic bar) to open its log: every word cast this combat, grouped *Cast once* (next cast doubles), *Cast twice* (already doubled) and *3+ times* (with the count). |
 
@@ -417,8 +433,7 @@ All Mult values were raised by **+1** in v1.6 (relics that count units, like Vow
 
 | Relic | Effect |
 |---|---|
-| **Twin Moons** | +1.7 Mult if word length is even. |
-| **Odd Fang** | +1.7 Mult if word length is odd. |
+| **Twin Moons** | On pickup a popup asks **Odd or Even** (once per run, `G.parity`). +1.7 Mult when the word length matches. A single tile counts as 1 letter, so on **Odd** it also fires on single-tile casts. (v1.7: Odd Fang was folded into it.) |
 | **Ouroboros Loop** | +2.5 Mult if first letter matches last letter. |
 | **Vowel Prism** | +1.45 Mult per unique vowel. |
 | **Consonant Coil** | +1.4 Mult per unique consonant. |
@@ -427,7 +442,7 @@ All Mult values were raised by **+1** in v1.6 (relics that count units, like Vow
 | **Triad Totem** | +3.5 Mult if one letter appears 3+ times. |
 | **Heavy Ink** | +1.6 Mult per played tile with Spell Power ≥ 5. |
 | **Pebble Charm** | +2 Mult if ALL played tiles have Spell Power ≤ 4. |
-| **Long Scroll** | +3 Mult if word is 7+ letters. |
+| **Long Scroll** | Mult by word length (Fibonacci × 0.5): 3 letters +0.5, 4 → +1, 5 → +1.5, 6 → +2.5, 7 → +4, **8+ → +6.5**. |
 | **Ledger Stone** | +1.95 Mult if total base Spell Power ≥ 15. |
 | **Heart Vowel** | +1.95 Mult if the exact middle letter is a vowel. |
 | **Dawn Glyph** | +1.7 Mult if word starts with A–F. |
@@ -447,6 +462,7 @@ All Mult values were raised by **+1** in v1.6 (relics that count units, like Vow
 | **Job Board** | +2 for every word that is a job (`JOBS` list, ~240 words). |
 | **Paint Chart** | +2.5 for every word that is a colour (`COLORS` list, ~80 words). |
 | **Monocle** | Casting a **single tile** (U, A!, Z!!) gets +4 Mult (normally single tiles get no relics). |
+| **Hermit's Candle** (new) | Casting a **single tile** gets **+8 Mult**. Stacks with Monocle and Twin Moons (Odd): a single tile can reach Mult 14.7. Built for the single-letter build with an Evolving or Level 3 tile. |
 | **Parrot** | +3 if you cast exactly the same word(s) as your previous cast (`G.lastWord`). |
 | **Cracked Lens** | +1.7 for every debuffed tile in the word (Slimy, Poisoned, Cursed, Frustrated, Smoldering, Condemned…). |
 
@@ -497,6 +513,7 @@ Word types come from **WordNet 3.1** (npm `wordnet-db`), baked into the build as
 | **Arcade Token** | Every "?" node becomes a Claw Machine with 2 tries and a magnet claw (§11.6). |
 | **Piggy Bank** | At the end of each combat (bosses too), gain 10 gold for every full 100 gold you hold: `floor(gold/100) × 10` (125 → +10, 230 → +20). |
 | **Woodpecker Beak** | If an attack would deal an **even** amount of damage, it becomes a flurry: (damage ÷ 2) **pecks of 2 damage**. Each peck is a separate hit for Shield, Broken (3 per peck), Force Field (1 cell per peck), Time Slow and the Firewall cap; it stops when the target dies. Thorns, Rusty Nail, Megaphone and Chalk Tally still count the cast as **one** attack. Animation: the pecks speed up (hit *i* lands at D·√(i/n), D ≤ 2.6 s) until the hero's frames blur, with a ×N hit counter and "N PECKS!" at the end. Main target only (not Flame Lance's spread or Boomerang's 2nd hit). Available from the start. |
+| **Berserker's Blood** | Your attacks deal **+1 damage for every 4 HP you are missing** (added after Mult; shown in the score tooltip). v1.7: no longer the Champion's starter. |
 
 ### 8.5 Boss relics
 
@@ -616,6 +633,7 @@ Two random weapons from the altar pool (never one the hero already owns, never a
 Choose one:
 1. **Rest**: heal 30% of max HP (+15 with Sleeping Bag); only 15% with Insomnia Lamp.
 2. **Upgrade**: one letter tile becomes Level 2.
+3. **Hone** (v1.7): pick one of your weapons; its own Arcana goes up by **+0.5** for the rest of the run (×1 → ×1.5 → ×2). **Max 2 Hones per weapon.** Shown on the weapon card (×1.5) and as a "Hone" step in the score sequence. Doesn't apply to single-tile casts. Disabled when every weapon is fully honed. Keyboard 3. This is the only permanent Arcana source.
 
 Act 4 replaces the tent and campfire with a charging pod and a futuristic heater.
 
@@ -635,14 +653,21 @@ Also: the **trash can** removes one deck tile per visit (**10 gold, +5 per use**
 
 Pick 1 of 3 random relics, or skip.
 
-### 11.6 Events ("?" nodes): one of four, at random
+### 11.6 Events ("?" nodes)
+
+When the player enters a "?" node (v1.7):
+1. With the **Arcade Token** relic: always the Claw Machine (below).
+2. Otherwise, if the current Act still has **Act events** this run hasn't seen: **55%** a random unseen Act event (§11.7), **45%** one of the four mini-games below.
+3. When every Act event of the Act has been seen: always a mini-game.
+
+#### Mini-games
 
 | Event | Rules | Rewards |
 |---|---|---|
 | **The Word Stone** (wordle; the grid is carved into a rune-topped stone tablet) | Guess a 5-letter word in 6 tries (green/yellow/grey feedback; no hint). | Win: a relic (prefers Triad Totem, Long Scroll, Choir Bell, Ouroboros Loop, Open Mouth, Mirror Shard). Lose: a random consumable. |
 | **Claw Machine** | Physics claw with swing momentum; 5 grabs. Arrow keys/A–D to move, Space to drop. | 42 coins (1 gold each), 6 tiles (special 12%, painted 65%, Level 2 25%), 1 relic. |
 | **Wheel of Fortune** | One spin, 6 equal slices. | Relic · Item (consumable) · Heal 15 · random tile → Level 2 · paint a random unpainted tile · **Zap −10 HP** |
-| **The Painter** | The Painter Bot brings one random paint colour. The player picks **up to 5 tiles from the deck** to paint (replaces old paint). **Reroll the colour** for 25 gold; every reroll in the run costs 25 more (25 → 50 → 75 …, `G.paintReroll`). Leaving without painting is allowed. | Up to 5 painted tiles |
+| **The Painter** | The Painter Bot brings one random paint colour. The player picks **up to 3 tiles from the deck** to paint (v1.7: was 5) (replaces old paint). **Reroll the colour** for 25 gold; every reroll in the run costs 25 more (25 → 50 → 75 …, `G.paintReroll`). Leaving without painting is allowed. | Up to 5 painted tiles |
 
 **Every event has an NPC** standing right next to its machine (wheel, claw cabinet, word stone, paint grid) with a speech bubble (random line). In Act 4 they are replaced by robot versions (box body on one wheel, CRT-screen face in teal line art, robotic lines in a typewriter font).
 
@@ -656,6 +681,59 @@ Pick 1 of 3 random relics, or skip.
 **Arcade Token** (relic): every "?" node becomes the Claw Machine, with only **2 tries**, but the claw is a **magnet**: when it closes it pulls in every coin, tile and relic within 150 px and nothing slips loose.
 
 ---
+
+### 11.7 Act events (v1.7)
+
+Slay-the-Spire-style choice events: a scene with a host (NPC or object) and a line of dialogue, a short text, 1–3 choices and **Leave**. Choices that can't be paid (gold, HP, no eligible tile) are greyed out. After a choice the result is written under the text and the button becomes **Continue** (except the Vending Machine, which stays open). Keys 1–9 pick, Enter continues. Each event appears **at most once per run** (`G.evSeen`). Full data: `data/events.json`. Uses the current Act background; NPC art reuses existing characters.
+
+**Act 1 · The Outskirts** (small rewards that shape the build)
+
+| Event | Host | Choices |
+|---|---|---|
+| **The Carving Tree** | Thornbloom | Carve deep: a letter tile → **Level 3**, −6 HP · Rest in the shade: heal 12 |
+| **Slime Nest** | Slime | Reach inside: random relic, −10 HP · Scrape the edges: +35 gold |
+| **The Lost Scribe** | Owl | Pay 50 gold: **2 tiles** of your choice → Level 2 · Trade a consumable: remove 1 tile from the deck |
+| **Wildflower Meadow** | Bushy | Red / Gold / Green petals: paint **2 tiles** of your choice that colour |
+| **Abandoned Camp** | Campfire | Backpack: random consumable + random `?` / `!` / `,` tile · Bedroll: +5 Max HP |
+| **The Living Fossil** (Acts 1–2) | Turtle | Touch the fossil: a letter tile becomes **Evolving** (+5 Spell Power forever per kill, §7.3) |
+
+**Act 2 · The Ruined City** (trading)
+
+| Event | Host | Choices |
+|---|---|---|
+| **Scrap Dealer** | Nibbs the rat | Swap a relic (not starter) for 1 of 3 random relics · Sell a relic: +100 gold |
+| **The Old Printer** | Repair bot | 60 gold: exact copy of a tile (level, paint) · 90 gold: a letter tile → **Level 3** |
+| **Broken Vending Machine** | Robo-raccoon | Insert 25 gold: random consumable (up to 3 times, +15 each) · Kick it: random consumable, −7 HP (once) |
+| **Graffiti Wall** | Rascal the raccoon | Tag your name: a letter tile → **Level 3**, −6 Max HP · Spray wildly: 3 random tiles get random paint |
+| **Back-Alley Casino** | Lucky the Fox | Bet 50 gold: 50% win 110 · Bet a relic: 50% gain 2 random relics, 50% lose it |
+
+**Act 3 · The Tower** (big and risky)
+
+| Event | Host | Choices |
+|---|---|---|
+| **Interrogation Room** | Warden | Read the files: choose 1 of 3 relics, −10 Max HP · Burn the files: remove **2 tiles** |
+| **Alien Lab** | Brain in a jar | Inject the serum: a letter tile → random Q / Z / X / J at Level 2 · Drink the sample: 50% +10 Max HP, 50% −8 Max HP |
+| **The Escapee** | Prisoner | Help it (−15 HP): random relic · Turn it in: +80 gold |
+| **Echo Chamber** | Moth | Speak a letter: +2 copies (Level 1) of a letter you own · Listen: 2 random Level 1 tiles → Level 2 |
+| **Old Armory** | Knight | Swap a weapon for a random Altar weapon you don't have · 100 gold: random relic |
+
+**Act 4 · The Lexicore Chamber** (its one "?" node)
+
+| Event | Host | Choices |
+|---|---|---|
+| **Memory Core** | Robot | Absorb: 3 random Level 1 tiles → Level 2, −10% Max HP |
+| **Backup Station** | Robot | Full repair (heal to full) · Salvage a part: random relic |
+
+Rules: relic rewards use the common pool (no starter/boss, unlocked only; 60 gold if empty). "Letter tile" = A–Z. HP costs never kill (minimum 1 HP). No event gives permanent Arcana: that is only Hone (§11.3).
+
+### 11.8 Single-letter build (v1.7)
+
+A run can be built around casting **one very strong tile** instead of words:
+- **Evolving tile** (Living Fossil): grows +5 Spell Power per kill.
+- **Level 3** (+6) from the Carving Tree, Old Printer or Graffiti Wall; high-value letters (Q, Z = 11) from the Alien Lab.
+- **Monocle** (+4), **Hermit's Candle** (+8), **Twin Moons on Odd** (+1.7): single-tile Mult up to 14.7.
+- `!` tiles still add their bonus (Z!! = 11 + 6).
+- Example: Evolving Q at Level 3 after 5 kills = 11 + 6 + 25 = 42 Spell Power × 14.7 = **617**.
 
 ## 12. Economy and balance
 
@@ -893,7 +971,11 @@ Splash/menu → character select → map → combat → reward → shop → rest
 | Esc | Clear the bar; if empty, open Settings |
 | W/S or ↑/↓ + Enter | Map: choose the next node / travel (drag or scroll to pan) |
 | 1 2 3 / S | Reward: take a tile / skip |
-| 1 2 | Altar and Rest Site options |
+| 1 2 | Altar options |
+| 1 2 3 | Rest Site: Rest, Upgrade, Hone |
+| 1–9 / Enter | Act event choices / Continue |
+| A–Z (Champion) | A letter with no tile left in hand adds a Blood tile (Blood Ink) |
+| Click during the score sequence | Speed it up |
 | 1–9 · T · L | Shop: buy relics 1–3, tiles 4–6, consumables 7–9 · toss a tile · leave |
 | ← → / A D, Space / ↓ | Claw machine: move, drop |
 
@@ -997,7 +1079,7 @@ Prefer an **event/trigger system** for relics (turnStart, combatStart, afterCast
 ## 20. Open issues and recommended next steps
 
 1. **"Arcana" vs "Mult"**: relic descriptions and a few tips still say "Arcana". Unify to **Mult**.
-2. **Robust is weak for heroes without defense weapons**: blue paint (+1 Robust) does nothing for The Champion and for The Mercenary without Spike Shield. Options: Robust also adds to every Shield gain (incl. Parrying Dagger crits), or blue paint gives +2 Shield directly.
+2. **Robust is weak for heroes without defense weapons** (v1.7: blue paint removed, so Robust now only comes from relics, consumables and Bulwark): it does nothing for The Champion and for The Mercenary without Spike Shield. Options: Robust also adds to every Shield gain (incl. Parrying Dagger crits), or blue paint gives +2 Shield directly.
 3. **Unused weapons**: Needle, Bulwark, Hammer exist but can't be obtained (Bulwark's crit gives Robust, so it would need a rework under pillar 4).
 4. **Unused content**: a list of 28 riddles exists from an earlier event design; not used.
 5. **Balance is unverified** for the new content pack (Boomerang + Journal, Sand Hourglass, energy boss relics, Hoarder's Satchel). Run simulations/playtests. v1.6 raised every Mult relic by +1 (per unit for counting relics), which makes stacked Consonant Coil / Vowel Prism / Heavy Ink builds very strong; Woodpecker Beak shreds the Gatekeeper's Force Field (one cell per peck). Watch both in playtests.
@@ -1005,8 +1087,10 @@ Prefer an **event/trigger system** for relics (turnStart, combatStart, afterCast
 7. **Comma and Crit length**: commas are currently not counted. Confirm the design intent.
 8. **Journal** ignores single-tile casts on purpose (anti-exploit); document in the tooltip.
 9. Spoiler audit before release (§2.1): run a text search for machine/AI/computer/nanobot outside Act 4 assets.
-10. Accessibility: colour-blind check on paints (red/blue/green/gold) and intent icons; font scaling.
+10. Accessibility: colour-blind check on paints (red/green/gold) and intent icons; font scaling.
 11. Localisation: the game depends on English words, but all UI text should be externalised for translation.
+12. **v1.7 balance to watch**: the single-letter build (Evolving tile has no cap: +5 per kill; Monocle + Hermit's Candle + Twin Moons Odd = Mult 14.7), red paint stacking (6 red tiles = +6.5), and Blood Ink + Berserker's Blood on The Champion. Playtest before release.
+13. **Event art**: the 18 Act events reuse existing characters (thornbloom, slime, owl, turtle, rat, robots…). Dedicated hosts/backdrops would help (Carving Tree, Fossil, Printer, Vending Machine).
 
 ---
 
@@ -1029,4 +1113,6 @@ Prefer an **event/trigger system** for relics (turnStart, combatStart, afterCast
 | `words/lexicon.tsv` | Every valid word (193,091: dictionary 2–10 letters + swear list) with length, base Spell Power, part-of-speech flags (noun/verb/adjective), theme tags (animal/job/color/swear) and source |
 | `words/valid_words.txt` | The same valid words, one per line (for a quick validity check) |
 | `words/tags.json` | Theme word lists used by relics (animals, jobs, colors, swears), easter-egg spellings and how the POS tags are built |
+| `events.json` | v1.7 Act events: acts, host, text, options (label, effect, enable condition) and the 55% chance |
 | `docs/Lexicore_Unlocks.xlsx` | Unlock spreadsheet for devs (levels, XP, heroes, pools) |
+

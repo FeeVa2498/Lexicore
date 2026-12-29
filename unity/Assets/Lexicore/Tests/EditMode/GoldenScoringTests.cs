@@ -37,6 +37,7 @@ namespace Lexicore.Tests
             var tile = new Tile(uid, ((string)t["ch"])[0]);
             if (t.TryGetValue("lvl", out var l)) tile.Level = MiniJson.Int(l);
             if (t.TryGetValue("paint", out var p)) tile.Paint = Tile.ParsePaint((string)p);
+            if (t.TryGetValue("evo", out var ev) && MiniJson.Bool(ev)) { tile.Evolving = true; tile.EvoSP = t.TryGetValue("evoSP", out var es) ? MiniJson.Int(es) : 0; }
             if (t.TryGetValue("deb", out var d)) { tile.Debuff = Tile.ParseDebuff((string)d); tile.DebuffTurns = tile.Debuff == TileDebuff.Lock ? 2 : tile.Debuff == TileDebuff.Condemn ? 1 : 0; }
             return tile;
         }
@@ -65,6 +66,8 @@ namespace Lexicore.Tests
                 Might = MiniJson.Int(c["might"]), Robust = MiniJson.Int(c["robust"]), Block = MiniJson.Int(c["block"]),
                 LastWord = c["lastWord"] as string,
                 WordUses = MiniJson.Obj(c["wordUses"]).ToDictionary(kv => kv.Key, kv => MiniJson.Int(kv.Value)),
+                Parity = c.TryGetValue("parity", out var par) ? par as string : null,
+                Hone = c.TryGetValue("hone", out var hn) && hn != null ? MiniJson.Obj(hn).ToDictionary(kv => kv.Key, kv => MiniJson.Int(kv.Value)) : new Dictionary<string, int>(),
             };
             var w = TestData.Weapons[(string)c["weapon"]];
             var R = Scoring.Evaluate(tiles, w, ctx, TestData.Words, true);
@@ -86,6 +89,15 @@ namespace Lexicore.Tests
             Eq("relicsFired", string.Join(",", MiniJson.Arr(e["relicsFired"]).Cast<string>()), string.Join(",", R.Fired.Distinct().OrderBy(x => x, System.StringComparer.Ordinal)));
             Eq("journal", MiniJson.Bool(e["journal"]), R.Journal);
             return string.Join("; ", diff);
+        }
+
+        [Test]
+        public void V17_rule_tables()
+        {
+            Assert.AreEqual(new[] { 0, 0.5, 1, 1.5, 2.5, 4, 6.5, 6.5 }, Enumerable.Range(0, 8).Select(V17.PaintArcana).ToArray());
+            Assert.AreEqual(new[] { 0, 2, 4, 6, 10, 16, 26, 26 }, Enumerable.Range(0, 8).Select(V17.PaintGold).ToArray());
+            Assert.AreEqual(new[] { 0, 2, 3, 5, 8, 13, 21, 21 }, Enumerable.Range(0, 8).Select(V17.BloodCost).ToArray());
+            Assert.IsFalse(V17.CanPayBlood(5, 3)); Assert.IsTrue(V17.CanPayBlood(6, 3));
         }
 
         [TestCaseSource(nameof(CaseIds))]

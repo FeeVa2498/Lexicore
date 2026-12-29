@@ -1,6 +1,6 @@
 // Golden combat scenarios: set up a fight in the REAL prototype, run one action (cast / end turn / consumable),
 // and record the resulting state. Random parts (which tiles get debuffed, which tiles are drawn) are recorded as counts.
-const {chromium}=require('playwright'); const fs=require('fs');
+let PW; try{ PW=require('playwright'); }catch(e){ PW=require('playwright-core'); } const {chromium}=PW; const fs=require('fs');
 const OUT=process.argv[2]||'golden_combat.json';
 const T=s=>[...s].map(ch=>({ch}));
 const S=[]; let n=0;
@@ -46,7 +46,7 @@ cast("Might adds to attack words","sword","CAT",{player:{might:6},enemies:[{id:"
 cast("Robust adds to shield words","shield","CAT",{player:{robust:6},enemies:slime()});
 cast("Frustrated: word shorter than stacks+1 costs 1 HP","sword","CAT",{player:{frustrated:3},enemies:slime()});
 cast("Debuffed tiles: Poisoned/Cursed/Frustrated give the status when cast","sword","ZEBRA",{handDebuffs:{0:"poison",1:"curse",2:"frustrate"},enemies:[{id:"warden"}]});
-cast("Paints: red +Might, blue +Robust, gold +1 gold, green +1 draw","sword","ZEBRA",{handPaints:{0:"red",1:"blue",2:"gold",3:"green"},enemies:[{id:"warden"}]});
+cast("Paints (v1.7): 2 red = +1 Arcana, 2 gold = +4 gold, green +1 draw","sword","ZEBRA",{handPaints:{0:"red",1:"red",2:"gold",3:"gold",4:"green"},enemies:[{id:"warden"}]});
 cast("Slimy tile scores 0, then the slime washes off","sword","QUIZ",{handDebuffs:{0:"slimy"},enemies:[{id:"warden"}]});
 cast("Echo Draught active: output x2","sword","ZEBRA",{extra:{echo:true},enemies:[{id:"warden"}]});
 cast("Journal: 2nd cast of the same word this combat x2","sword","ZEBRA",{relics:["journal"],extra:{wordUses:{"ZEBRA":1}},enemies:[{id:"warden"}]});
@@ -122,7 +122,7 @@ POT("Cracked Flask -10 HP and Bendy Straw +5 HP on use",'tonic',{relics:["sozu",
 POT("Echo Draught then cast: x2 (consumable only arms it)",'echo',{enemies:slime()});
 
 (async()=>{
-  const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1600,height:900}}); await p.emulateMedia({reducedMotion:'reduce'});
+  const b=await chromium.launch(process.env.PW_CHROMIUM?{executablePath:process.env.PW_CHROMIUM}:{}); const p=await b.newPage({viewport:{width:1600,height:900}}); await p.emulateMedia({reducedMotion:'reduce'});
   const errs=[]; p.on('pageerror',e=>errs.push(e.message));
   await p.goto('file://'+require('path').resolve(process.argv[3]||__dirname+'/../../index.html')); await p.evaluate(()=>localStorage.setItem('lexspire-tutorial-done','1')); await p.reload(); await p.waitForTimeout(1200);
   await p.evaluate(()=>{ closeSplash(); window.__LOG=[]; const ol=log; log=function(s){ window.__LOG.push(String(s).replace(/<[^>]+>/g,"")); return ol(s); }; Math.random=(()=>{ let s=12345; return ()=>{ s=(s*16807)%2147483647; return (s-1)/2147483646; }; })(); });

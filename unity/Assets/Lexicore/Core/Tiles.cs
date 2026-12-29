@@ -4,14 +4,17 @@ using System.Collections.Generic;
 namespace Lexicore.Core
 {
     public enum TileDebuff { None, Slimy, Poison, Lock, Condemn, Curse, Frustrate, Burn }
-    public enum Paint { None, Red, Blue, Green, Gold }
+    public enum Paint { None, Red, Green, Gold }   // v1.7: Blue was merged into Red (old "blue" data loads as Red)
 
     /// <summary>One tile of the deck (a "card"). Ch is 'A'..'Z', '?', '!' or ','.</summary>
     public sealed class Tile
     {
         public int Uid;
         public char Ch;
-        public int Level = 1;                 // 2 = +3 Spell Power (letters only)
+        public int Level = 1;                 // 2 = +3 Spell Power, 3 = +6 (letters only; Level 3 comes from events)
+        public bool Evolving;                 // v1.7 Living Fossil event: every enemy killed by a cast that uses it adds EvolveStep to EvoSP forever
+        public int EvoSP;                     // permanent Spell Power gained by an Evolving tile
+        public bool Blood;                    // v1.7 Blood Ink (Champion): a letter typed without having it; Level 1, removed after the cast
         public Paint Paint;
         public TileDebuff Debuff;
         public int DebuffTurns;               // Lock: 2 (counts down at end of turn), Condemn: 1
@@ -42,7 +45,7 @@ namespace Lexicore.Core
             switch (s)
             {
                 case "red": return Paint.Red;
-                case "blue": return Paint.Blue;
+                case "blue": return Paint.Red;    // v1.6 saves
                 case "green": return Paint.Green;
                 case "gold": return Paint.Gold;
                 default: return Paint.None;
@@ -53,6 +56,7 @@ namespace Lexicore.Core
     public static class Letters
     {
         public const int Level2Bonus = 3;
+        public const int Level3Bonus = 6;
         public const int HandSize = 16;
 
         // Same key ORDER as the prototype's VAL object: wildcard ties are broken by this order (first best wins).
@@ -86,7 +90,7 @@ namespace Lexicore.Core
             int v = Value(L);
             if (v == 0) return 0;
             if (bannedLetter.HasValue && L == bannedLetter.Value) return 0;
-            return v + (t.Level == 2 ? Level2Bonus : 0);
+            return v + (t.Level == 2 ? Level2Bonus : t.Level == 3 ? Level3Bonus : 0) + (t.Evolving ? t.EvoSP : 0);
         }
     }
 }

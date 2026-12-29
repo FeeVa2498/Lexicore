@@ -12,11 +12,11 @@
 2. **Split rules from presentation.** Put every game rule in a pure C# assembly (`Lexicore.Core`, no `UnityEngine`). The UI only shows what Core decided.
 3. **Load the data, don't retype it.** `data/*.json` holds every weapon, relic, consumable, enemy move cycle and encounter pool. `data/words/` holds the word list with tags.
 4. **Test against the prototype.**
-   - `golden_scoring.json`: 1,816 scoring cases.
+   - `golden_scoring.json`: 1,887 scoring cases.
    - `golden_combat.json`: 103 combat scenarios.
    - Both were produced by running the real prototype.
 5. **A head start is included.** `unity/Assets/Lexicore/` already contains:
-   - the C# port of scoring (`Scoring.Evaluate`, the 25 Mult relics, the word list, tiles), which passes all 1,816 golden scoring cases;
+   - the C# port of scoring (`Scoring.Evaluate`, the 24 Mult relics, the v1.7 rules in `V17Rules.cs`, the word list, tiles), which passes all 1,887 golden scoring cases;
    - the EditMode test that checks it.
 
 Copy `unity/Assets/Lexicore/` into the Unity project's `Assets/`, open **Window ▸ General ▸ Test Runner ▸ EditMode ▸ Run All**.
@@ -126,7 +126,7 @@ There is no player decision in the middle of an action, so this split is safe. K
 
 | # | Milestone | Done when |
 |---|---|---|
-| 1 | Import `Assets/Lexicore`, run the tests | 1,816/1,816 green (already true) |
+| 1 | Import `Assets/Lexicore`, run the tests | 1,887/1,887 green (already true) |
 | 2 | Data DTOs + loaders for weapons, relics, consumables, enemies, encounters, heroes, progression | Every id in the JSON loads |
 | 3 | `CombatState` + cast resolution (§4.2–4.5) | Golden **cast** scenarios match |
 | 4 | Enemy phase + end/start of turn (§4.6–4.9) | Golden **endTurn** scenarios match |
@@ -142,12 +142,13 @@ There is no player decision in the middle of an action, so this split is safe. K
 
 ### 4.1 Tiles and the cast bar
 
-- A tile is `{uid, ch, lvl 1|2, paint, deb {t, n}, fragile, fort}`. `ch` is A–Z, `?`, `!` or `,`.
+- A tile is `{uid, ch, lvl 1|2|3, paint red|green|gold, deb {t, n}, fragile, fort, evo, evoSP, blood}`. `ch` is A–Z, `?`, `!` or `,`.
 - A tile's Spell Power:
-  - Level 1 letter value + 3 if Level 2.
+  - Level 1 letter value + 3 if Level 2, + 6 if Level 3, + `evoSP` if Evolving.
   - **`?` is always 0**, even after it resolves to a letter.
   - Slimy = 0.
   - The LEXICORE filtered letter = 0.
+- **Blood tiles** (Blood Ink): created on the bar only (`blood: true`, `fragile: true`, Level 1); never in hand or piles; removed when taken off the bar or after the cast.
 - Valid cast shapes and the scoring are fully covered by `Scoring.Evaluate` (ported, tested):
   - comma parts;
   - trailing `!` runs;
@@ -160,7 +161,9 @@ Output pipeline (in this order):
 
 ```
 SpellPower = Σ tile SP + Might (attack weapons) / Robust (defense weapons)      [single-tile casts: no Might/Robust]
-Mult       = weapon Mult + Σ over relics (Σ over words of length ≥ 2: relic bonus) + Parrot 3 + Adrenaline 0.5   [single tile: Monocle +4]
+Mult       = weapon Mult + 0.5 × Hone(weapon) + red paint Arcana (V17.PaintArcana(red tiles in the cast))
+           + Σ over relics (Σ over words of length ≥ 2: relic bonus; Twin Moons uses ctx.Parity) + Parrot 3 + Adrenaline 0.5
+             [single tile: Mult 1 + Monocle 4 + Hermit's Candle 8 + Twin Moons 1.7 if Parity == odd; no Hone, no red paint]
 SpellPower += ! bonus (2,4,6,10,16,26,42 per extra ! in a run)
 Crit       = letters + ! count == sigil
 Mult       = round(Mult, 2)
@@ -177,10 +180,13 @@ Output     = floor(SpellPower × Mult)
    - Energy < cost (Overclock Chip makes the selected weapon cost 0 this turn);
    - the cast is invalid.
    An easter-egg attempt unlocks its achievement here.
-2. Echo Draught armed: Output ×2, disarm.
+   v1.7: Blood Ink: if Hp − `V17.BloodCost(blood tiles)` ≤ 0, refuse with a toast and a bar shake.
+2. **Score sequence** (v1.7, GDD §4.5): inputs are blocked (`busy`) while the board counts Spell Power tile by tile, then every `ScoreResult.ArcanaSteps` entry one by one (relic flash + tag + rising tone + bigger flames), then the total slam. Purely visual: it must not change any number or consume randomness that the rules use.
+   Then pay Blood Ink HP (`G.hp = max(1, hp − cost)`, red number pop).
+   Echo Draught armed: Output ×2, disarm.
 3. Pay Energy. Remember Frustrated stacks **before** the cast (`fr`).
 4. For each cast tile:
-   - Paints: red +1 Might, blue +1 Robust, green +1 extra draw, gold +1 gold.
+   - Paints: green +1 extra draw per green tile; gold: count the gold tiles, then gain `V17.PaintGold(count)` gold once (2, 4, 6, 10, 16, 26). Red is already in the Mult (no Might any more). Blue no longer exists (load it as red).
    - Debuffs: Poisoned +1 Poison, Cursed +1 Curse, Frustrated +1 Frustrated.
    - Slimy, Condemned and Smoldering are removed from the tile.
 5. Move the cast tiles out of the hand:
@@ -201,6 +207,7 @@ Output     = floor(SpellPower × Mult)
 13. Check player death → Phoenix Feather (§4.8).
 14. If the selected weapon is no longer affordable, auto-select the first affordable one.
 15. Resolve enemy deaths (§4.7).
+   v1.7 Evolving: count the enemies that were alive before the cast and are dead after it; each Evolving tile used in the cast gets `+5 × kills` to `evoSP` on the deck tile and on its combat copy.
 16. LEXICORE Firewall: if the cap was hit during this action, the turn ends now (§4.13).
 
 ### 4.3 Weapon effects (`kind`)
@@ -316,7 +323,7 @@ Weaken halves Shield **you** gain (floor). Broken ×1.5 damage taken (floor). Po
 
 | Trigger | Relics |
 |---|---|
-| Score (in `Evaluate`) | the 25 Mult relics (values +1 in v1.6, see `relics.json` / `MultRelics.cs`), Parrot +3, Monocle (single tile +4), Journal ×2, Berserker's Blood |
+| Score (in `Evaluate`) | the 24 Mult relics (values +1 in v1.6; v1.7 Twin Moons parity and Long Scroll by length, see `relics.json` / `MultRelics.cs`), Parrot +3, Monocle (single tile +4), Hermit's Candle (single tile +8), Journal ×2, Berserker's Blood |
 | Combat start | Rival's Banner: you Broken +1. Bounty Poster: Elite max HP ×0.75 (ceil). |
 | Turn start | Spark Plug, Scrap Plating, Iron Knuckles, Potted Cactus (turn 1); Wind-up Key; Big Game Trophy; Static Coil; boss-relic Energy |
 | On attack | Chalk Tally (every 10th attack ×2, counter `G.nib` lasts the run), Rusty Nail, Megaphone, Woodpecker Beak (even damage → pecks of 2, §4.4) |
@@ -411,10 +418,11 @@ Weaken halves Shield **you** gain (floor). Broken ×1.5 damage taken (floor). Po
 | Map | `genMap()` | 7 columns × 8 floors, 6 non-crossing random paths, floor types in GDD §10.1, boss after floor 8, Weapon Altar start. Act 4: rest → shop → event → LEXICORE. |
 | Encounters | `pickEncounter()` | Group size from `encounterRules` in encounters.json: counter `G.encN[act]` +1 per normal fight; take the last tier with `from` ≤ counter; weighted pick of a size among sizes that have a pool; then a random group of that size, never the same group twice in a row; elites never repeat in an Act; boss chosen once per Act. |
 | Shop | `showShop()` | 3 relics (130–179) × (1 + 0.15(act−1)); 3 tiles (30 + 3 × value + 30 if Lv2) × act scale, 10 % special, 22 % Lv2, 15 % Fortified, random paint; 3 consumables 45–64 × act scale; tile removal 10 gold +5 each time (run-wide). |
-| Rest | `restHeal()` / `restUpgrade()` | heal floor(30 % max) (+15 Sleeping Bag; 15 % with Insomnia Lamp) or upgrade 1 letter to Lv2 |
+| Rest | `restHeal()` / `restUpgrade()` / `restHone()` | heal floor(30 % max) (+15 Sleeping Bag; 15 % with Insomnia Lamp), upgrade 1 letter to Lv2, or **Hone** one weapon (+0.5 Arcana, max 2 per weapon, `G.hone[id]` → `ScoreContext.Hone`) |
 | Treasure | `showTreasure()` | pick 1 of 3 relics or skip |
 | Altar | `showAltar()` | pull 1 of 2 random altar weapons the hero doesn't have; max 5 weapons |
-| Events | `showEvent()` | Word Stone (wordle), Claw Machine, Wheel, Painter; see GDD §11.6 |
+| Events | `showEvent()` | Arcade Token → Claw. Else 55 % an unseen Act event (`EVENTS` / `data/events.json`, `startActEvent`, once per run via `G.evSeen`), otherwise a mini-game: Word Stone (wordle), Claw Machine, Wheel, Painter (3 tiles); see GDD §11.6–11.7 |
+| Twin Moons | `askParity()` | On pickup, a locked modal: Odd / Even → `G.parity` → `ScoreContext.Parity` |
 | Unlocks | `applyRunXp()` | `xpNeed(level) = 80 + 15 × level`; see the Unlocks sheet |
 
 ---
@@ -450,12 +458,13 @@ Layout zones (1600 × 900):
 Custom controls (Unity 6 `[UxmlElement]` + `[UxmlAttribute]`):
 - **`TileView`**: letter, Spell Power badge, classes:
   - `.lv2`;
-  - `.paint-red|blue|green|gold`;
+  - `.paint-red|green|gold`;
+  - `.lv3`, `.evo` (+ `+N` badge), `.blood`;
   - `.deb-slimy|poison|lock|condemn|curse|frustrate|burn`;
   - `.fragile`, `.fortified`, `.filtered`.
   Each state has a distinct look (GDD §4.9).
 - **`SigilPedestal`**: one socket per sigil letter. Sockets light up as tiles are added and turn gold on an exact Critical.
-- **`ScoreBoard`**: the `SP × Arcana = Output` board with a tooltip breakdown (`ScoreResult.Notes` / `Fired`); a USS class per tier (`.t1/.t2/.t3`) per number.
+- **`ScoreBoard`**: the `SP × Arcana = Output` board with a tooltip breakdown (`ScoreResult.Notes` / `Fired`); a USS class per tier (`.t1/.t2/.t3`) per number. v1.7 **score sequence**: drive it from `ScoreResult.SpellSteps` and `ScoreResult.ArcanaSteps` (start Arcana at `BaseArcana`); a flame layer behind the board whose height/width grows with the step count ("heat"), a tag row under the board, and a procedural rising tone per step (or 12 pitched SFX). Timings in GDD §4.5.
 - **`FighterView`**: art (2-frame idle via `schedule.Execute(...).Every(420)`), HP bar with a trailing damage bar, Shield badge, status icons, intent bubble.
 - **`IntentView`**: icons + numbers for the current move.
   - Bosses show the move name as a banner.
@@ -473,7 +482,7 @@ Animations:
 - Coins and tiles flying to piles = absolutely positioned elements animated between `worldBound` rects. Tiles: cast and End-Turn discards fly to the Discard pile; drawn tiles fly from the Draw pile into their hand slot (~0.4 s each, ~35 ms stagger).
 
 Input:
-- Clicks on tiles, plus **typing letters** places a matching hand tile (Input System `Keyboard.onTextInput`).
+- Clicks on tiles, plus **typing letters** places a matching hand tile (Input System `Keyboard.onTextInput`). Champion with Blood Ink: a letter with no matching tile left adds a Blood tile; a 🩸 button opens an A–Z picker.
 - Keys: Backspace, Enter cast, 1–5 weapons, Tab target, Space end turn, Esc. Full table in GDD §15.2.
 
 ### 5.4 Map screen
@@ -502,7 +511,7 @@ Input:
 
 ## 7. Tests
 
-### 7.1 Scoring (`golden_scoring.json`, 1,816 cases), already passing
+### 7.1 Scoring (`golden_scoring.json`, 1,887 cases), already passing
 
 - Each case gives:
   - the cast state: hero, HP, gold, relics, Might/Robust/Shield, Journal word uses, Parrot last word;
