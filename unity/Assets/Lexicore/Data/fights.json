@@ -1,0 +1,6149 @@
+{
+  "_about": [
+    "Every fight the prototype can start (Lexicore v1.7.4), exported by calling startCombat() for each group in each Act's pools and reading the live combat state. Use it to build one Unity asset per fight (ScriptableObject or JSON import).",
+    "Which fight is picked at run time: data/encounters.json encounterRules (group size by normal-fight number in the Act), never the same group twice in a row; elites never repeat in an Act; one boss per Act chosen at the Act's first boss check. 'quads' are defined but not used by normal fights now.",
+    "maxHp is already scaled for normal fights by group size (prototype: [1,1,0.75,0.62,0.55,0.5][size], so pairs are ×0.75 — see Porting Guide §9.1, still an open decision). damageScale multiplies every enemy attack value (normal fights: 1/1/1/0.85/0.72/0.62 by size). Elites and bosses are unscaled.",
+    "Enemy moves, intents, names and lore: data/enemies.json (moveCycle by enemy id). Boss passives (tall, regrow, bond, filter, timeflux, forcefield, statue): GDD §13 and Porting Guide §4.13.",
+    "position = the enemy's feet on the 1600×900 combat stage (prototype SLOTS table per group size; the Gemini twins and bosses use their own layout). summonedAtStart = minions added when the fight starts.",
+    "Rewards: xp/gold are formulas (act = 1..4). Gold modifiers: Magpie Feather ×1.25, Ectoplasm 0, tutorial 0.",
+    "Act 4 only uses its boss (LEXICORE): its normal and elite pools are kept in the prototype but the Act 4 map has no combat nodes besides the boss."
+  ],
+  "count": 103,
+  "byAct": {
+    "1": {
+      "normal": 29,
+      "elite": 3,
+      "boss": 2
+    },
+    "2": {
+      "normal": 28,
+      "elite": 3,
+      "boss": 2
+    },
+    "3": {
+      "normal": 26,
+      "elite": 3,
+      "boss": 2
+    },
+    "4": {
+      "normal": 3,
+      "elite": 1,
+      "boss": 1
+    }
+  },
+  "selection": {
+    "1": [
+      {
+        "from": 1,
+        "weights": {
+          "1": 100
+        }
+      },
+      {
+        "from": 2,
+        "weights": {
+          "1": 50,
+          "2": 50
+        }
+      },
+      {
+        "from": 3,
+        "weights": {
+          "1": 20,
+          "2": 80
+        }
+      },
+      {
+        "from": 4,
+        "weights": {
+          "2": 100
+        }
+      }
+    ],
+    "2": [
+      {
+        "from": 1,
+        "weights": {
+          "1": 60,
+          "2": 40
+        }
+      },
+      {
+        "from": 2,
+        "weights": {
+          "1": 20,
+          "2": 80
+        }
+      },
+      {
+        "from": 3,
+        "weights": {
+          "2": 100
+        }
+      },
+      {
+        "from": 4,
+        "weights": {
+          "2": 65,
+          "3": 35
+        }
+      }
+    ],
+    "3": [
+      {
+        "from": 1,
+        "weights": {
+          "1": 40,
+          "2": 60
+        }
+      },
+      {
+        "from": 2,
+        "weights": {
+          "2": 100
+        }
+      },
+      {
+        "from": 3,
+        "weights": {
+          "2": 75,
+          "3": 25
+        }
+      },
+      {
+        "from": 4,
+        "weights": {
+          "2": 50,
+          "3": 50
+        }
+      }
+    ],
+    "4": [
+      {
+        "from": 1,
+        "weights": {
+          "1": 100
+        }
+      }
+    ]
+  },
+  "fights": [
+    {
+      "id": "a1_normal_01_slime",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "singles",
+      "size": 1,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 40,
+          "baseHp": 40,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_02_bat",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "singles",
+      "size": 1,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 32,
+          "baseHp": 32,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_03_goblin",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "singles",
+      "size": 1,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "goblin",
+          "name": "Thorn Goblin",
+          "art": "goblin",
+          "maxHp": 46,
+          "baseHp": 46,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_04_thornbloom",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "singles",
+      "size": 1,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "thornbloom",
+          "name": "Thornbloom",
+          "art": "thornbloom",
+          "maxHp": 38,
+          "baseHp": 38,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_05_needlehog",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "singles",
+      "size": 1,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "needlehog",
+          "name": "Needle Hog",
+          "art": "needlehog",
+          "maxHp": 36,
+          "baseHp": 36,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_06_slime-bat",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 30,
+          "baseHp": 40,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 24,
+          "baseHp": 32,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_07_bat-bat",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 24,
+          "baseHp": 32,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 24,
+          "baseHp": 32,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_08_slime-slime",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 30,
+          "baseHp": 40,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 30,
+          "baseHp": 40,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_09_goblin-bat",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "goblin",
+          "name": "Thorn Goblin",
+          "art": "goblin",
+          "maxHp": 35,
+          "baseHp": 46,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 24,
+          "baseHp": 32,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_10_thornbloom-slime",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "thornbloom",
+          "name": "Thornbloom",
+          "art": "thornbloom",
+          "maxHp": 29,
+          "baseHp": 38,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 30,
+          "baseHp": 40,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_11_thornbloom-bat",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "thornbloom",
+          "name": "Thornbloom",
+          "art": "thornbloom",
+          "maxHp": 29,
+          "baseHp": 38,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 24,
+          "baseHp": 32,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_12_goblin-thornbloom",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "goblin",
+          "name": "Thorn Goblin",
+          "art": "goblin",
+          "maxHp": 35,
+          "baseHp": 46,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "thornbloom",
+          "name": "Thornbloom",
+          "art": "thornbloom",
+          "maxHp": 29,
+          "baseHp": 38,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_13_needlehog-slime",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "needlehog",
+          "name": "Needle Hog",
+          "art": "needlehog",
+          "maxHp": 27,
+          "baseHp": 36,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 30,
+          "baseHp": 40,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_14_bat-needlehog",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 24,
+          "baseHp": 32,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "needlehog",
+          "name": "Needle Hog",
+          "art": "needlehog",
+          "maxHp": 27,
+          "baseHp": 36,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_15_goblin-needlehog",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "goblin",
+          "name": "Thorn Goblin",
+          "art": "goblin",
+          "maxHp": 35,
+          "baseHp": 46,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "needlehog",
+          "name": "Needle Hog",
+          "art": "needlehog",
+          "maxHp": 27,
+          "baseHp": 36,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_16_bat-slime-bat",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 20,
+          "baseHp": 32,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 25,
+          "baseHp": 40,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 20,
+          "baseHp": 32,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_17_slime-goblin-slime",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 25,
+          "baseHp": 40,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "goblin",
+          "name": "Thorn Goblin",
+          "art": "goblin",
+          "maxHp": 29,
+          "baseHp": 46,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 25,
+          "baseHp": 40,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_18_thornbloom-goblin-thornbloom",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "thornbloom",
+          "name": "Thornbloom",
+          "art": "thornbloom",
+          "maxHp": 24,
+          "baseHp": 38,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "goblin",
+          "name": "Thorn Goblin",
+          "art": "goblin",
+          "maxHp": 29,
+          "baseHp": 46,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "thornbloom",
+          "name": "Thornbloom",
+          "art": "thornbloom",
+          "maxHp": 24,
+          "baseHp": 38,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_19_bat-bat-bat",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 20,
+          "baseHp": 32,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 20,
+          "baseHp": 32,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 20,
+          "baseHp": 32,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_20_slime-slime-slime",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 25,
+          "baseHp": 40,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 25,
+          "baseHp": 40,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 25,
+          "baseHp": 40,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_21_thornbloom-bat-slime",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "thornbloom",
+          "name": "Thornbloom",
+          "art": "thornbloom",
+          "maxHp": 24,
+          "baseHp": 38,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 20,
+          "baseHp": 32,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 25,
+          "baseHp": 40,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_22_needlehog-thornbloom-bat",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "needlehog",
+          "name": "Needle Hog",
+          "art": "needlehog",
+          "maxHp": 22,
+          "baseHp": 36,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "thornbloom",
+          "name": "Thornbloom",
+          "art": "thornbloom",
+          "maxHp": 24,
+          "baseHp": 38,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 20,
+          "baseHp": 32,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_23_slime-needlehog-slime",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 25,
+          "baseHp": 40,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "needlehog",
+          "name": "Needle Hog",
+          "art": "needlehog",
+          "maxHp": 22,
+          "baseHp": 36,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 25,
+          "baseHp": 40,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_24_goblin-bat-needlehog",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "goblin",
+          "name": "Thorn Goblin",
+          "art": "goblin",
+          "maxHp": 29,
+          "baseHp": 46,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 20,
+          "baseHp": 32,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "needlehog",
+          "name": "Needle Hog",
+          "art": "needlehog",
+          "maxHp": 22,
+          "baseHp": 36,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_25_bat-bat-bat-bat",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "quads",
+      "size": 4,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 18,
+          "baseHp": 32,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 985,
+            "y": 482
+          }
+        },
+        {
+          "slot": 1,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 18,
+          "baseHp": 32,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1160,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 18,
+          "baseHp": 32,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1335,
+            "y": 482
+          }
+        },
+        {
+          "slot": 3,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 18,
+          "baseHp": 32,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1500,
+            "y": 582
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_26_slime-thornbloom-slime-thornbloom",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "quads",
+      "size": 4,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 22,
+          "baseHp": 40,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 985,
+            "y": 482
+          }
+        },
+        {
+          "slot": 1,
+          "id": "thornbloom",
+          "name": "Thornbloom",
+          "art": "thornbloom",
+          "maxHp": 21,
+          "baseHp": 38,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1160,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 22,
+          "baseHp": 40,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1335,
+            "y": 482
+          }
+        },
+        {
+          "slot": 3,
+          "id": "thornbloom",
+          "name": "Thornbloom",
+          "art": "thornbloom",
+          "maxHp": 21,
+          "baseHp": 38,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1500,
+            "y": 582
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_27_goblin-bat-bat-goblin",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "quads",
+      "size": 4,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "goblin",
+          "name": "Thorn Goblin",
+          "art": "goblin",
+          "maxHp": 25,
+          "baseHp": 46,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 985,
+            "y": 482
+          }
+        },
+        {
+          "slot": 1,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 18,
+          "baseHp": 32,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1160,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 18,
+          "baseHp": 32,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1335,
+            "y": 482
+          }
+        },
+        {
+          "slot": 3,
+          "id": "goblin",
+          "name": "Thorn Goblin",
+          "art": "goblin",
+          "maxHp": 25,
+          "baseHp": 46,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1500,
+            "y": 582
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_28_needlehog-bat-bat-needlehog",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "quads",
+      "size": 4,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "needlehog",
+          "name": "Needle Hog",
+          "art": "needlehog",
+          "maxHp": 20,
+          "baseHp": 36,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 985,
+            "y": 482
+          }
+        },
+        {
+          "slot": 1,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 18,
+          "baseHp": 32,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1160,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "bat",
+          "name": "Gloom Bat",
+          "art": "bat",
+          "maxHp": 18,
+          "baseHp": 32,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1335,
+            "y": 482
+          }
+        },
+        {
+          "slot": 3,
+          "id": "needlehog",
+          "name": "Needle Hog",
+          "art": "needlehog",
+          "maxHp": 20,
+          "baseHp": 36,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1500,
+            "y": 582
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_normal_29_slime-goblin-needlehog-thornbloom",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "normal",
+      "pool": "quads",
+      "size": 4,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "slime",
+          "name": "Green Slime",
+          "art": "slime",
+          "maxHp": 22,
+          "baseHp": 40,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 985,
+            "y": 482
+          }
+        },
+        {
+          "slot": 1,
+          "id": "goblin",
+          "name": "Thorn Goblin",
+          "art": "goblin",
+          "maxHp": 25,
+          "baseHp": 46,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1160,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "needlehog",
+          "name": "Needle Hog",
+          "art": "needlehog",
+          "maxHp": 20,
+          "baseHp": 36,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1335,
+            "y": 482
+          }
+        },
+        {
+          "slot": 3,
+          "id": "thornbloom",
+          "name": "Thornbloom",
+          "art": "thornbloom",
+          "maxHp": 21,
+          "baseHp": 38,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1500,
+            "y": 582
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a1_elite_01_arachne",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "elite",
+      "pool": "elites",
+      "size": 1,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "arachne",
+          "name": "Arachne Matriarch",
+          "art": "arachne",
+          "maxHp": 85,
+          "baseHp": 85,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "22 + 5 × (act − 1)",
+        "gold": "per enemy killed: 40 + rand(0..17) + 12 × (act − 1)",
+        "after": "Victory popup + 1 random relic + 1 consumable"
+      }
+    },
+    {
+      "id": "a1_elite_02_quartz",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "elite",
+      "pool": "elites",
+      "size": 1,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "quartz",
+          "name": "Quartz Punisher",
+          "art": "quartz",
+          "maxHp": 100,
+          "baseHp": 100,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "22 + 5 × (act − 1)",
+        "gold": "per enemy killed: 40 + rand(0..17) + 12 × (act − 1)",
+        "after": "Victory popup + 1 random relic + 1 consumable"
+      }
+    },
+    {
+      "id": "a1_elite_03_bigslime",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "elite",
+      "pool": "elites",
+      "size": 1,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "bigslime",
+          "name": "Great Slime",
+          "art": "slime",
+          "maxHp": 95,
+          "baseHp": 95,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "22 + 5 × (act − 1)",
+        "gold": "per enemy killed: 40 + rand(0..17) + 12 × (act − 1)",
+        "after": "Victory popup + 1 random relic + 1 consumable"
+      }
+    },
+    {
+      "id": "a1_boss_01_shroom",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "boss",
+      "pool": "bosses",
+      "size": 1,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "shroom",
+          "name": "Mother Mycelia",
+          "art": "shroom",
+          "maxHp": 140,
+          "baseHp": 140,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "45 + 10 × (act − 1)",
+        "gold": "round(130 / number of boss enemies) per boss killed",
+        "after": "Boss relic choice (1 of 3), then next Act"
+      }
+    },
+    {
+      "id": "a1_boss_02_titan",
+      "act": 1,
+      "actName": "The Outskirts",
+      "kind": "boss",
+      "pool": "bosses",
+      "size": 1,
+      "background": "act1",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "titan",
+          "name": "The Titan",
+          "art": "titan",
+          "maxHp": 155,
+          "baseHp": 155,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "45 + 10 × (act − 1)",
+        "gold": "round(130 / number of boss enemies) per boss killed",
+        "after": "Boss relic choice (1 of 3), then next Act"
+      }
+    },
+    {
+      "id": "a2_normal_01_rat",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "singles",
+      "size": 1,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 65,
+          "baseHp": 65,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_02_hound",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "singles",
+      "size": 1,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "hound",
+          "name": "Riot Hound",
+          "art": "hound",
+          "maxHp": 70,
+          "baseHp": 70,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_03_crow",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "singles",
+      "size": 1,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 55,
+          "baseHp": 55,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_04_baboon",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "singles",
+      "size": 1,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "baboon",
+          "name": "Boombox Baboon",
+          "art": "baboon",
+          "maxHp": 50,
+          "baseHp": 50,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_05_turtle",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "singles",
+      "size": 1,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "turtle",
+          "name": "Riot Turtle",
+          "art": "turtle",
+          "maxHp": 64,
+          "baseHp": 64,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_06_rat-crow",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 49,
+          "baseHp": 65,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 41,
+          "baseHp": 55,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_07_hound-rat",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "hound",
+          "name": "Riot Hound",
+          "art": "hound",
+          "maxHp": 53,
+          "baseHp": 70,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 49,
+          "baseHp": 65,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_08_crow-crow",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 41,
+          "baseHp": 55,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 41,
+          "baseHp": 55,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_09_hound-crow",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "hound",
+          "name": "Riot Hound",
+          "art": "hound",
+          "maxHp": 53,
+          "baseHp": 70,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 41,
+          "baseHp": 55,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_10_rat-rat",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 49,
+          "baseHp": 65,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 49,
+          "baseHp": 65,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_11_hound-turtle",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "hound",
+          "name": "Riot Hound",
+          "art": "hound",
+          "maxHp": 53,
+          "baseHp": 70,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "turtle",
+          "name": "Riot Turtle",
+          "art": "turtle",
+          "maxHp": 48,
+          "baseHp": 64,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_12_rat-baboon",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 49,
+          "baseHp": 65,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "baboon",
+          "name": "Boombox Baboon",
+          "art": "baboon",
+          "maxHp": 38,
+          "baseHp": 50,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_13_turtle-crow",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "turtle",
+          "name": "Riot Turtle",
+          "art": "turtle",
+          "maxHp": 48,
+          "baseHp": 64,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 41,
+          "baseHp": 55,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_14_baboon-hound",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "baboon",
+          "name": "Boombox Baboon",
+          "art": "baboon",
+          "maxHp": 38,
+          "baseHp": 50,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "hound",
+          "name": "Riot Hound",
+          "art": "hound",
+          "maxHp": 53,
+          "baseHp": 70,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_15_rat-crow-rat",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 40,
+          "baseHp": 65,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 34,
+          "baseHp": 55,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 40,
+          "baseHp": 65,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_16_crow-hound-crow",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 34,
+          "baseHp": 55,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "hound",
+          "name": "Riot Hound",
+          "art": "hound",
+          "maxHp": 43,
+          "baseHp": 70,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 34,
+          "baseHp": 55,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_17_rat-rat-rat",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 40,
+          "baseHp": 65,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 40,
+          "baseHp": 65,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 40,
+          "baseHp": 65,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_18_hound-rat-crow",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "hound",
+          "name": "Riot Hound",
+          "art": "hound",
+          "maxHp": 43,
+          "baseHp": 70,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 40,
+          "baseHp": 65,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 34,
+          "baseHp": 55,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_19_hound-turtle-rat",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "hound",
+          "name": "Riot Hound",
+          "art": "hound",
+          "maxHp": 43,
+          "baseHp": 70,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "turtle",
+          "name": "Riot Turtle",
+          "art": "turtle",
+          "maxHp": 40,
+          "baseHp": 64,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 40,
+          "baseHp": 65,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_20_crow-baboon-crow",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 34,
+          "baseHp": 55,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "baboon",
+          "name": "Boombox Baboon",
+          "art": "baboon",
+          "maxHp": 31,
+          "baseHp": 50,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 34,
+          "baseHp": 55,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_21_rat-baboon-turtle",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 40,
+          "baseHp": 65,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "baboon",
+          "name": "Boombox Baboon",
+          "art": "baboon",
+          "maxHp": 31,
+          "baseHp": 50,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "turtle",
+          "name": "Riot Turtle",
+          "art": "turtle",
+          "maxHp": 40,
+          "baseHp": 64,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_22_hound-turtle-hound",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "hound",
+          "name": "Riot Hound",
+          "art": "hound",
+          "maxHp": 43,
+          "baseHp": 70,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "turtle",
+          "name": "Riot Turtle",
+          "art": "turtle",
+          "maxHp": 40,
+          "baseHp": 64,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "hound",
+          "name": "Riot Hound",
+          "art": "hound",
+          "maxHp": 43,
+          "baseHp": 70,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_23_crow-crow-crow-crow",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "quads",
+      "size": 4,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 30,
+          "baseHp": 55,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 985,
+            "y": 482
+          }
+        },
+        {
+          "slot": 1,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 30,
+          "baseHp": 55,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1160,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 30,
+          "baseHp": 55,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1335,
+            "y": 482
+          }
+        },
+        {
+          "slot": 3,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 30,
+          "baseHp": 55,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1500,
+            "y": 582
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_24_rat-rat-crow-crow",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "quads",
+      "size": 4,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 36,
+          "baseHp": 65,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 985,
+            "y": 482
+          }
+        },
+        {
+          "slot": 1,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 36,
+          "baseHp": 65,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1160,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 30,
+          "baseHp": 55,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1335,
+            "y": 482
+          }
+        },
+        {
+          "slot": 3,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 30,
+          "baseHp": 55,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1500,
+            "y": 582
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_25_hound-rat-rat-hound",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "quads",
+      "size": 4,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "hound",
+          "name": "Riot Hound",
+          "art": "hound",
+          "maxHp": 39,
+          "baseHp": 70,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 985,
+            "y": 482
+          }
+        },
+        {
+          "slot": 1,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 36,
+          "baseHp": 65,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1160,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 36,
+          "baseHp": 65,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1335,
+            "y": 482
+          }
+        },
+        {
+          "slot": 3,
+          "id": "hound",
+          "name": "Riot Hound",
+          "art": "hound",
+          "maxHp": 39,
+          "baseHp": 70,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1500,
+            "y": 582
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_26_rat-baboon-crow-turtle",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "quads",
+      "size": 4,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 36,
+          "baseHp": 65,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 985,
+            "y": 482
+          }
+        },
+        {
+          "slot": 1,
+          "id": "baboon",
+          "name": "Boombox Baboon",
+          "art": "baboon",
+          "maxHp": 28,
+          "baseHp": 50,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1160,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 30,
+          "baseHp": 55,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1335,
+            "y": 482
+          }
+        },
+        {
+          "slot": 3,
+          "id": "turtle",
+          "name": "Riot Turtle",
+          "art": "turtle",
+          "maxHp": 35,
+          "baseHp": 64,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1500,
+            "y": 582
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_27_crow-turtle-crow-baboon",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "quads",
+      "size": 4,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 30,
+          "baseHp": 55,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 985,
+            "y": 482
+          }
+        },
+        {
+          "slot": 1,
+          "id": "turtle",
+          "name": "Riot Turtle",
+          "art": "turtle",
+          "maxHp": 35,
+          "baseHp": 64,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1160,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "crow",
+          "name": "Wrench Crow",
+          "art": "crow",
+          "maxHp": 30,
+          "baseHp": 55,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1335,
+            "y": 482
+          }
+        },
+        {
+          "slot": 3,
+          "id": "baboon",
+          "name": "Boombox Baboon",
+          "art": "baboon",
+          "maxHp": 28,
+          "baseHp": 50,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1500,
+            "y": 582
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_normal_28_hound-baboon-rat-turtle",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "normal",
+      "pool": "quads",
+      "size": 4,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "hound",
+          "name": "Riot Hound",
+          "art": "hound",
+          "maxHp": 39,
+          "baseHp": 70,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 985,
+            "y": 482
+          }
+        },
+        {
+          "slot": 1,
+          "id": "baboon",
+          "name": "Boombox Baboon",
+          "art": "baboon",
+          "maxHp": 28,
+          "baseHp": 50,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1160,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "rat",
+          "name": "Scrap Rat",
+          "art": "rat",
+          "maxHp": 36,
+          "baseHp": 65,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1335,
+            "y": 482
+          }
+        },
+        {
+          "slot": 3,
+          "id": "turtle",
+          "name": "Riot Turtle",
+          "art": "turtle",
+          "maxHp": 35,
+          "baseHp": 64,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1500,
+            "y": 582
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a2_elite_01_knight",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "elite",
+      "pool": "elites",
+      "size": 1,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "knight",
+          "name": "Junkyard Knight",
+          "art": "knight",
+          "maxHp": 150,
+          "baseHp": 150,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "22 + 5 × (act − 1)",
+        "gold": "per enemy killed: 40 + rand(0..17) + 12 × (act − 1)",
+        "after": "Victory popup + 1 random relic + 1 consumable"
+      }
+    },
+    {
+      "id": "a2_elite_02_mantis",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "elite",
+      "pool": "elites",
+      "size": 1,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "mantis",
+          "name": "Hazmat Mantis",
+          "art": "mantis",
+          "maxHp": 135,
+          "baseHp": 135,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "22 + 5 × (act − 1)",
+        "gold": "per enemy killed: 40 + rand(0..17) + 12 × (act − 1)",
+        "after": "Victory popup + 1 random relic + 1 consumable"
+      }
+    },
+    {
+      "id": "a2_elite_03_pede_h-pede_b-pede_t",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "elite",
+      "pool": "elites",
+      "size": 3,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "pede_h",
+          "name": "Scrapipede Head",
+          "art": "pede",
+          "maxHp": 58,
+          "baseHp": 58,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "pede_b",
+          "name": "Scrapipede Body",
+          "art": "pede",
+          "maxHp": 58,
+          "baseHp": 58,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "pede_t",
+          "name": "Scrapipede Tail",
+          "art": "pede",
+          "maxHp": 58,
+          "baseHp": 58,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "22 + 5 × (act − 1)",
+        "gold": "per enemy killed: 40 + rand(0..17) + 12 × (act − 1)",
+        "after": "Victory popup + 1 random relic + 1 consumable"
+      }
+    },
+    {
+      "id": "a2_boss_01_gargoyle",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "boss",
+      "pool": "bosses",
+      "size": 1,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "gargoyle",
+          "name": "Ancient Stone Gargoyle",
+          "art": "gargoyle",
+          "maxHp": 300,
+          "baseHp": 300,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "45 + 10 × (act − 1)",
+        "gold": "round(130 / number of boss enemies) per boss killed",
+        "after": "Boss relic choice (1 of 3), then next Act"
+      }
+    },
+    {
+      "id": "a2_boss_02_twinA-twinB",
+      "act": 2,
+      "actName": "The Ruined City",
+      "kind": "boss",
+      "pool": "bosses",
+      "size": 2,
+      "background": "act2",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "twinA",
+          "name": "Gemini Left",
+          "art": "twin",
+          "maxHp": 150,
+          "baseHp": 150,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 330,
+            "y": 580
+          }
+        },
+        {
+          "slot": 1,
+          "id": "twinB",
+          "name": "Gemini Right",
+          "art": "twin",
+          "maxHp": 150,
+          "baseHp": 150,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1270,
+            "y": 580
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "45 + 10 × (act − 1)",
+        "gold": "round(130 / number of boss enemies) per boss killed",
+        "after": "Boss relic choice (1 of 3), then next Act"
+      }
+    },
+    {
+      "id": "a3_normal_01_prisoner",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "singles",
+      "size": 1,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "prisoner",
+          "name": "Prisoner 0451",
+          "art": "prisoner",
+          "maxHp": 105,
+          "baseHp": 105,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_02_drone",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "singles",
+      "size": 1,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 90,
+          "baseHp": 90,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_03_moth",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "singles",
+      "size": 1,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "moth",
+          "name": "Cyber Moth",
+          "art": "moth",
+          "maxHp": 85,
+          "baseHp": 85,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_04_jelly",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "singles",
+      "size": 1,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "jelly",
+          "name": "Tesla Jelly",
+          "art": "jelly",
+          "maxHp": 72,
+          "baseHp": 72,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_05_repairbot",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "singles",
+      "size": 1,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "repairbot",
+          "name": "Patch Bot",
+          "art": "repairbot",
+          "maxHp": 70,
+          "baseHp": 70,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_06_drone-moth",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 68,
+          "baseHp": 90,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "moth",
+          "name": "Cyber Moth",
+          "art": "moth",
+          "maxHp": 64,
+          "baseHp": 85,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_07_prisoner-drone",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "prisoner",
+          "name": "Prisoner 0451",
+          "art": "prisoner",
+          "maxHp": 79,
+          "baseHp": 105,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 68,
+          "baseHp": 90,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_08_moth-moth",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "moth",
+          "name": "Cyber Moth",
+          "art": "moth",
+          "maxHp": 64,
+          "baseHp": 85,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "moth",
+          "name": "Cyber Moth",
+          "art": "moth",
+          "maxHp": 64,
+          "baseHp": 85,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_09_drone-drone",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 68,
+          "baseHp": 90,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 68,
+          "baseHp": 90,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_10_jelly-drone",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "jelly",
+          "name": "Tesla Jelly",
+          "art": "jelly",
+          "maxHp": 54,
+          "baseHp": 72,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 68,
+          "baseHp": 90,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_11_prisoner-repairbot",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "prisoner",
+          "name": "Prisoner 0451",
+          "art": "prisoner",
+          "maxHp": 79,
+          "baseHp": 105,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "repairbot",
+          "name": "Patch Bot",
+          "art": "repairbot",
+          "maxHp": 53,
+          "baseHp": 70,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_12_jelly-repairbot",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "jelly",
+          "name": "Tesla Jelly",
+          "art": "jelly",
+          "maxHp": 54,
+          "baseHp": 72,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "repairbot",
+          "name": "Patch Bot",
+          "art": "repairbot",
+          "maxHp": 53,
+          "baseHp": 70,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_13_moth-repairbot",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "moth",
+          "name": "Cyber Moth",
+          "art": "moth",
+          "maxHp": 64,
+          "baseHp": 85,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "repairbot",
+          "name": "Patch Bot",
+          "art": "repairbot",
+          "maxHp": 53,
+          "baseHp": 70,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_14_drone-prisoner-drone",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 56,
+          "baseHp": 90,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "prisoner",
+          "name": "Prisoner 0451",
+          "art": "prisoner",
+          "maxHp": 65,
+          "baseHp": 105,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 56,
+          "baseHp": 90,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_15_moth-drone-moth",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "moth",
+          "name": "Cyber Moth",
+          "art": "moth",
+          "maxHp": 53,
+          "baseHp": 85,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 56,
+          "baseHp": 90,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "moth",
+          "name": "Cyber Moth",
+          "art": "moth",
+          "maxHp": 53,
+          "baseHp": 85,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_16_drone-drone-drone",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 56,
+          "baseHp": 90,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 56,
+          "baseHp": 90,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 56,
+          "baseHp": 90,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_17_prisoner-moth-prisoner",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "prisoner",
+          "name": "Prisoner 0451",
+          "art": "prisoner",
+          "maxHp": 65,
+          "baseHp": 105,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "moth",
+          "name": "Cyber Moth",
+          "art": "moth",
+          "maxHp": 53,
+          "baseHp": 85,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "prisoner",
+          "name": "Prisoner 0451",
+          "art": "prisoner",
+          "maxHp": 65,
+          "baseHp": 105,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_18_drone-repairbot-prisoner",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 56,
+          "baseHp": 90,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "repairbot",
+          "name": "Patch Bot",
+          "art": "repairbot",
+          "maxHp": 43,
+          "baseHp": 70,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "prisoner",
+          "name": "Prisoner 0451",
+          "art": "prisoner",
+          "maxHp": 65,
+          "baseHp": 105,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_19_jelly-moth-jelly",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "jelly",
+          "name": "Tesla Jelly",
+          "art": "jelly",
+          "maxHp": 45,
+          "baseHp": 72,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "moth",
+          "name": "Cyber Moth",
+          "art": "moth",
+          "maxHp": 53,
+          "baseHp": 85,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "jelly",
+          "name": "Tesla Jelly",
+          "art": "jelly",
+          "maxHp": 45,
+          "baseHp": 72,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_20_prisoner-repairbot-jelly",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "prisoner",
+          "name": "Prisoner 0451",
+          "art": "prisoner",
+          "maxHp": 65,
+          "baseHp": 105,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "repairbot",
+          "name": "Patch Bot",
+          "art": "repairbot",
+          "maxHp": 43,
+          "baseHp": 70,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "jelly",
+          "name": "Tesla Jelly",
+          "art": "jelly",
+          "maxHp": 45,
+          "baseHp": 72,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_21_drone-drone-drone-drone",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "quads",
+      "size": 4,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 50,
+          "baseHp": 90,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 985,
+            "y": 482
+          }
+        },
+        {
+          "slot": 1,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 50,
+          "baseHp": 90,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1160,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 50,
+          "baseHp": 90,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1335,
+            "y": 482
+          }
+        },
+        {
+          "slot": 3,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 50,
+          "baseHp": 90,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1500,
+            "y": 582
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_22_moth-drone-moth-drone",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "quads",
+      "size": 4,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "moth",
+          "name": "Cyber Moth",
+          "art": "moth",
+          "maxHp": 47,
+          "baseHp": 85,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 985,
+            "y": 482
+          }
+        },
+        {
+          "slot": 1,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 50,
+          "baseHp": 90,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1160,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "moth",
+          "name": "Cyber Moth",
+          "art": "moth",
+          "maxHp": 47,
+          "baseHp": 85,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1335,
+            "y": 482
+          }
+        },
+        {
+          "slot": 3,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 50,
+          "baseHp": 90,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1500,
+            "y": 582
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_23_prisoner-drone-drone-prisoner",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "quads",
+      "size": 4,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "prisoner",
+          "name": "Prisoner 0451",
+          "art": "prisoner",
+          "maxHp": 58,
+          "baseHp": 105,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 985,
+            "y": 482
+          }
+        },
+        {
+          "slot": 1,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 50,
+          "baseHp": 90,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1160,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 50,
+          "baseHp": 90,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1335,
+            "y": 482
+          }
+        },
+        {
+          "slot": 3,
+          "id": "prisoner",
+          "name": "Prisoner 0451",
+          "art": "prisoner",
+          "maxHp": 58,
+          "baseHp": 105,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1500,
+            "y": 582
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_24_drone-repairbot-drone-jelly",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "quads",
+      "size": 4,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 50,
+          "baseHp": 90,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 985,
+            "y": 482
+          }
+        },
+        {
+          "slot": 1,
+          "id": "repairbot",
+          "name": "Patch Bot",
+          "art": "repairbot",
+          "maxHp": 39,
+          "baseHp": 70,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1160,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 50,
+          "baseHp": 90,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1335,
+            "y": 482
+          }
+        },
+        {
+          "slot": 3,
+          "id": "jelly",
+          "name": "Tesla Jelly",
+          "art": "jelly",
+          "maxHp": 40,
+          "baseHp": 72,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1500,
+            "y": 582
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_25_moth-jelly-moth-repairbot",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "quads",
+      "size": 4,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "moth",
+          "name": "Cyber Moth",
+          "art": "moth",
+          "maxHp": 47,
+          "baseHp": 85,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 985,
+            "y": 482
+          }
+        },
+        {
+          "slot": 1,
+          "id": "jelly",
+          "name": "Tesla Jelly",
+          "art": "jelly",
+          "maxHp": 40,
+          "baseHp": 72,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1160,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "moth",
+          "name": "Cyber Moth",
+          "art": "moth",
+          "maxHp": 47,
+          "baseHp": 85,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1335,
+            "y": 482
+          }
+        },
+        {
+          "slot": 3,
+          "id": "repairbot",
+          "name": "Patch Bot",
+          "art": "repairbot",
+          "maxHp": 39,
+          "baseHp": 70,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1500,
+            "y": 582
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_normal_26_prisoner-jelly-repairbot-drone",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "normal",
+      "pool": "quads",
+      "size": 4,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "prisoner",
+          "name": "Prisoner 0451",
+          "art": "prisoner",
+          "maxHp": 58,
+          "baseHp": 105,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 985,
+            "y": 482
+          }
+        },
+        {
+          "slot": 1,
+          "id": "jelly",
+          "name": "Tesla Jelly",
+          "art": "jelly",
+          "maxHp": 40,
+          "baseHp": 72,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1160,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "repairbot",
+          "name": "Patch Bot",
+          "art": "repairbot",
+          "maxHp": 39,
+          "baseHp": 70,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1335,
+            "y": 482
+          }
+        },
+        {
+          "slot": 3,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 50,
+          "baseHp": 90,
+          "damageScale": 0.72,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1500,
+            "y": 582
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a3_elite_01_warden",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "elite",
+      "pool": "elites",
+      "size": 1,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "warden",
+          "name": "Warden Unit",
+          "art": "warden",
+          "maxHp": 225,
+          "baseHp": 225,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "22 + 5 × (act − 1)",
+        "gold": "per enemy killed: 40 + rand(0..17) + 12 × (act − 1)",
+        "after": "Victory popup + 1 random relic + 1 consumable"
+      }
+    },
+    {
+      "id": "a3_elite_02_alpha",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "elite",
+      "pool": "elites",
+      "size": 1,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "alpha",
+          "name": "Escaped Prisoner Alpha",
+          "art": "alpha",
+          "maxHp": 205,
+          "baseHp": 205,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "22 + 5 × (act − 1)",
+        "gold": "per enemy killed: 40 + rand(0..17) + 12 × (act − 1)",
+        "after": "Victory popup + 1 random relic + 1 consumable"
+      }
+    },
+    {
+      "id": "a3_elite_03_jar_g-jar_r-jar_b",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "elite",
+      "pool": "elites",
+      "size": 3,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "jar_g",
+          "name": "Mind Jar",
+          "art": "brainjar",
+          "maxHp": 86,
+          "baseHp": 86,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "jar_r",
+          "name": "Rage Jar",
+          "art": "brainjar",
+          "maxHp": 86,
+          "baseHp": 86,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "jar_b",
+          "name": "Ward Jar",
+          "art": "brainjar",
+          "maxHp": 86,
+          "baseHp": 86,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "22 + 5 × (act − 1)",
+        "gold": "per enemy killed: 40 + rand(0..17) + 12 × (act − 1)",
+        "after": "Victory popup + 1 random relic + 1 consumable"
+      }
+    },
+    {
+      "id": "a3_boss_01_zero",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "boss",
+      "pool": "bosses",
+      "size": 1,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "zero",
+          "name": "Prisoner Zero",
+          "art": "zero",
+          "maxHp": 400,
+          "baseHp": 400,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "45 + 10 × (act − 1)",
+        "gold": "round(130 / number of boss enemies) per boss killed",
+        "after": "Boss relic choice (1 of 3), then next Act"
+      }
+    },
+    {
+      "id": "a3_boss_02_gatekeeper",
+      "act": 3,
+      "actName": "The Tower",
+      "kind": "boss",
+      "pool": "bosses",
+      "size": 1,
+      "background": "act3",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "gatekeeper",
+          "name": "The Gatekeeper",
+          "art": "gatekeeper",
+          "maxHp": 430,
+          "baseHp": 430,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 6,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "45 + 10 × (act − 1)",
+        "gold": "round(130 / number of boss enemies) per boss killed",
+        "after": "Boss relic choice (1 of 3), then next Act"
+      }
+    },
+    {
+      "id": "a4_normal_01_drone",
+      "act": 4,
+      "actName": "The Lexicore Chamber",
+      "kind": "normal",
+      "pool": "singles",
+      "size": 1,
+      "background": "act4",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 90,
+          "baseHp": 90,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a4_normal_02_drone-drone",
+      "act": 4,
+      "actName": "The Lexicore Chamber",
+      "kind": "normal",
+      "pool": "pairs",
+      "size": 2,
+      "background": "act4",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 68,
+          "baseHp": 90,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1090,
+            "y": 578
+          }
+        },
+        {
+          "slot": 1,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 68,
+          "baseHp": 90,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1400,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a4_normal_03_drone-drone-drone",
+      "act": 4,
+      "actName": "The Lexicore Chamber",
+      "kind": "normal",
+      "pool": "trios",
+      "size": 3,
+      "background": "act4",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 56,
+          "baseHp": 90,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1000,
+            "y": 478
+          }
+        },
+        {
+          "slot": 1,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 56,
+          "baseHp": 90,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1230,
+            "y": 582
+          }
+        },
+        {
+          "slot": 2,
+          "id": "drone",
+          "name": "Sentry Drone",
+          "art": "drone",
+          "maxHp": 56,
+          "baseHp": 90,
+          "damageScale": 0.85,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1460,
+            "y": 478
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "9 + 2 × (act − 1)",
+        "gold": "per enemy killed: max(6, round((19 + rand(0..11) + 7 × (act − 1)) / enemiesInFight)); minions 0",
+        "after": "Victory popup: gold + 3 generated tiles (pick 1 or skip); 50% a random consumable"
+      }
+    },
+    {
+      "id": "a4_elite_01_warden",
+      "act": 4,
+      "actName": "The Lexicore Chamber",
+      "kind": "elite",
+      "pool": "elites",
+      "size": 1,
+      "background": "act4",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "warden",
+          "name": "Warden Unit",
+          "art": "warden",
+          "maxHp": 225,
+          "baseHp": 225,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "22 + 5 × (act − 1)",
+        "gold": "per enemy killed: 40 + rand(0..17) + 12 × (act − 1)",
+        "after": "Victory popup + 1 random relic + 1 consumable"
+      }
+    },
+    {
+      "id": "a4_boss_01_lexicore",
+      "act": 4,
+      "actName": "The Lexicore Chamber",
+      "kind": "boss",
+      "pool": "bosses",
+      "size": 1,
+      "background": "act4",
+      "music": "gameplay",
+      "enemies": [
+        {
+          "slot": 0,
+          "id": "lexicore",
+          "name": "LEXICORE",
+          "art": "lexicore",
+          "maxHp": 480,
+          "baseHp": 480,
+          "damageScale": 1,
+          "startBlock": 0,
+          "layers": 0,
+          "forceField": 0,
+          "form": null,
+          "thorns": 0,
+          "position": {
+            "x": 1240,
+            "y": 578
+          }
+        }
+      ],
+      "rewards": {
+        "xp": "45 + 10 × (act − 1)",
+        "gold": "round(130 / number of boss enemies) per boss killed",
+        "after": "Boss relic choice (1 of 3), then next Act"
+      }
+    }
+  ]
+}

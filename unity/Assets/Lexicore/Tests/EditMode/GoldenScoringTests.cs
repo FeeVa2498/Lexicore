@@ -101,6 +101,15 @@ namespace Lexicore.Tests
             Assert.IsFalse(V17.CanPayBlood(5, 3)); Assert.IsTrue(V17.CanPayBlood(6, 3));
         }
 
+        [Test]
+        public void Fights_load()
+        {
+            var fights = FightDef.FromJson(TestData.Read("Data", "fights.json"));
+            Assert.AreEqual(103, fights.Count);
+            Assert.IsTrue(fights.All(f => f.Enemies.Count == f.Size && f.Enemies.All(e => e.MaxHp > 0)));
+            Assert.AreEqual(2, FightDef.PoolOf(fights, 1, FightKind.Boss).Count());
+        }
+
         [TestCaseSource(nameof(CaseIds))]
         public void Scoring_matches_prototype(string id)
         {

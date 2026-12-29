@@ -417,6 +417,7 @@ Weaken halves Shield **you** gain (floor). Broken ×1.5 damage taken (floor). Po
 | System | Prototype function | Notes |
 |---|---|---|
 | Map | `genMap()` | 7 columns × 8 floors, 6 non-crossing random paths, floor types in GDD §10.1, boss after floor 8, Weapon Altar start. Act 4: rest → shop → event → LEXICORE. |
+| Fights | `data/fights.json`, `FightDef.FromJson` | All 103 fights as ready-made definitions (enemies, scaled HP, damage scale, positions, rewards). Make one asset per fight; regenerate with `tools/export/export_fights.js` after a balance change. |
 | Encounters | `pickEncounter()` | Group size from `encounterRules` in encounters.json: counter `G.encN[act]` +1 per normal fight; take the last tier with `from` ≤ counter; weighted pick of a size among sizes that have a pool; then a random group of that size, never the same group twice in a row; elites never repeat in an Act; boss chosen once per Act. |
 | Shop | `showShop()` | 3 relics (130–179) × (1 + 0.15(act−1)); 3 tiles (30 + 3 × value + 30 if Lv2) × act scale, 10 % special, 22 % Lv2, 15 % Fortified, random paint; 3 consumables 45–64 × act scale; tile removal 10 gold +5 each time (run-wide). |
 | Rest | `restHeal()` / `restUpgrade()` / `restHone()` | heal floor(30 % max) (+15 Sleeping Bag; 15 % with Insomnia Lamp), upgrade 1 letter to Lv2, or **Hone** one weapon (+0.5 Arcana, max 2 per weapon, `G.hone[id]` → `ScoreContext.Hone`) |

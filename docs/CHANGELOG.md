@@ -6,6 +6,11 @@ Shared copies live in the Google Drive folder *Lexicore / Doc / New Version* (up
 
 ---
 
+## 2026-12-29 · Fight export for Unity
+- New **`data/fights.json`**: all 103 fights (Acts 1–4: normal pools by size, elites, bosses), exported by starting each fight in the prototype. Per enemy: id, name, art, scaled max HP, base HP, damage scale, start Shield/layers/Force Field/form/Thorns, stage position, boss passive; per fight: background, music, XP/gold formulas, rewards; plus the selection rules.
+- New C# `Core/Fights.cs` (`FightDef.FromJson`, `FightDef.PoolOf`) and a load test. Re-export with `node tools/export/export_fights.js`.
+- GDD Appendix A, Porting guide §4.16.
+
 ## 2026-12-29 · v1.7.4 – Blood Ink: attack weapons only
 - **Blood Ink** works only with attack weapons (Greatsword and any weapon that deals damage directly). With the Dumbbell, shields, poison, buff, draw or utility weapons the 🩸 button is greyed out, typing a missing letter does nothing, and switching to such a weapon removes Blood tiles from the bar.
 - **Dumbbell** no longer gets +1 Might per Blood tile (it can't use them).
