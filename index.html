@@ -2218,7 +2218,6 @@ function evaluate(tiles, w, check){
   for(const rid of G.relics){ const rel=RELICS[rid]; if(!rel.f) continue; let v=0,n=0; for(const c of ctxs){ const x=rel.f(c); if(x){ v+=x; n++; } } if(v){ R.mult+=v; R.fired.push(rid); R.relicVals[rid]=+v.toFixed(2); R.steps.push({r:rid,v:+v.toFixed(2)}); R.notes.push(`${rel.name} +${+v.toFixed(2)}${n>1?` (${n} words)`:""}`);} }
   if(G.relics.includes("parrot")&&G.lastWord&&G.lastWord===words.join(",")){ R.mult+=3; R.fired.push("parrot"); R.notes.push("Parrot +3"); R.steps.push({r:"parrot",v:3}); }
   if(k){ R.chips+=bangBonus; R.bang=k; R.notes.push(`${"!".repeat(k)} +${bangBonus} Spell Power`); R.spSteps.push({label:"!".repeat(k),v:bangBonus}); }
-  if(typeof G!=="undefined"&&G&&G.hero==="champion"&&G.hp<G.maxHp/2){ R.mult+=0.5; R.notes.push("Adrenaline +0.5"); R.steps.push({label:"Adrenaline",v:.5}); }
   R.crit = (R.L.length+k)===w.sigil;  // [ ! ] tiles count toward the sigil
 
   R.mult=+R.mult.toFixed(2);
@@ -2300,8 +2299,7 @@ async function cast(){
     if(R.crit){
       snd("crit");
       if(wid==="sword"){ C.nextEnergy=(C.nextEnergy||0)+1; log("Critical! +1 Energy next turn."); }
-      if(wid==="greatsword"){ if(C.es[ti].hp>0) C.es[ti].broken+=3; const back=Math.min(C._bloodPaid||0,G.maxHp-G.hp);
-        if(back>0){ G.hp+=back; log(`Critical! Broken 3. Blood Ink paid back: +${back} HP.`); const pc=center("p"); numPop(pc.x,pc.top+20,`+${back}`,8,"#3ddc84"); updateBar("p"); flashRelics(["bloodink"]); } else log("Critical! Broken 3."); }
+      if(wid==="greatsword"){ log(R.rage?`Critical! Rage: +${R.rage} damage (${R.rage} HP missing).`:"Critical! Rage: no HP missing, no bonus."); }
       if(wid==="needle"){ C.es[ti].poison+=4; log("Critical! 4 Poison."); }
       if(wid==="hammer"){ log("Critical! The hammer smashes through block."); }
       if(wid==="slam"&&C.es[ti].hp>0){ C.es[ti].stun=(C.es[ti].stun||0)+1; log("Critical! The target is Stunned."); }
@@ -2327,7 +2325,7 @@ async function cast(){
     await sleep(T_(500)); delete fEl("p").dataset.pose; unfocus(); await sleep(T_(200)); renderCombat(); await tileFlyFx(made,"Forged!","#2f7d3e");
   } else if(w.kind==="buff"){
     const gain = wid==="dumbbell" ? Math.max(1,Math.floor(R.total/5))+tiles.filter(t=>t.blood).length : Math.max(1,Math.floor(R.total/5)); C.p.might+=gain; log(`${wid==="dumbbell"?"Reps":"War drums"}: +${gain} Might.`);
-    let healDB=0; if(R.crit&&wid==="dumbbell"){ snd("crit"); healDB=Math.min(2*C.p.might,Math.floor(G.maxHp*DUMBBELL_HEAL_CAP)); G.hp=Math.min(G.maxHp,G.hp+healDB); log(`Critical! Heal ${healDB} (2 × Might, max 25% Max HP).`); updateBar("p"); }
+    let healDB=0; if(R.crit&&wid==="dumbbell"){ snd("crit"); healDB=Math.min(Math.floor(R.total*DUMBBELL_HEAL_OF_OUTPUT),Math.floor(G.maxHp*DUMBBELL_HEAL_CAP)); G.hp=Math.min(G.maxHp,G.hp+healDB); log(`Critical! Heal ${healDB} (½ output, max 25% Max HP).`); updateBar("p"); }
     else if(R.crit){ snd("crit"); C.p.might+=gain; log(`Critical! Might doubled: +${gain} more.`); }
     const c=center("p"); focusOn(["p"],1.2,c.x,c.y-30); await sleep(T_(220)); fEl("p").dataset.pose="atk";
     if(R.crit) stamp(c.x,c.top-40,"CRITICAL!"); wordPop(c.x,c.top-110,label);
@@ -6485,6 +6483,7 @@ async function scoreSequence(R,w,tiles){
   if(Math.abs(m-R.mult)>.001){ m=R.mult; sbSet(b,".sb-n.mult",m,SB_TIER.mult(m)); }
   const xs=[]; if(R.journal) xs.push({r:"journal",label:"Journal"}); if(echo) xs.push({label:"Echo Draught"});
   for(const x of xs){ heat+=2; i++; if(x.r) flashRelics([x.r]); sbTag(b,`${x.r?stepIcon({r:x.r}):""}${x.label} <b>×2</b>`,"x2"); sbFire(b,heat); sbTone(3+i); await sbWait(260); }
+  for(const f of (R.flat||[])){ heat+=2; i++; sbTag(b,`${f.label} <b>+${f.v}</b>`,"x2"); sbFire(b,heat); sbTone(3+i); await sbWait(300); }
   // 3. the total slams in
   heat+=R.crit&&!R.fallback?2:0; heat+=total>=200?2:total>=80?1:0; sbFire(b,heat);
   const tb=b.querySelector(".sb-tot b"); const dur=SBQ.fast?60:T_(Math.min(520,220+heat*35)), t0=performance.now();
@@ -6508,14 +6507,17 @@ function v17Prev(){ if(!C||!C.bar.length) return null; const w=WEAPONS[G.weapons
     if(nb&&G.hp-cost<=0){ toast(`Blood Ink would cost ${cost} HP. You can't pay with your last HP.`); snd("buzz"); sigilShake(); return; }
     const evo=tiles.filter(t=>t.evo).map(t=>t.uid);
     const cc=C, before=cc.es.map(e=>e.hp>0&&!e.dead);
+    // Blood Ink is paid first, so Rage and other missing-HP bonuses on the board already count it
+    if(nb){ G.hp=Math.max(1,G.hp-cost); G.stats.bloodPaid=(G.stats.bloodPaid||0)+cost; log(`Blood Ink: ${nb} letter${nb>1?"s":""} for ${cost} HP.`); try{ const pc=center("p"); numPop(pc.x,pc.top+20,`-${cost}`,8,"#c1272d"); updateBar("p"); flashRelics(["bloodink"]); }catch(e){} }
+    C._bloodPaidNow=true;
+    const RS=nb?evaluate(tiles,w,true):R;
     C.busy=true; renderCombat();
-    try{ await scoreSequence(R,w,tiles); }catch(e){ SBQ=null; if(C) C._sbHold=0; }
+    try{ await scoreSequence(RS,w,tiles); }catch(e){ SBQ=null; if(C) C._sbHold=0; }
     if(!C||C!==cc||C.over){ return; }
     C.busy=false;
-    if(nb){ G.hp=Math.max(1,G.hp-cost); G.stats.bloodPaid=(G.stats.bloodPaid||0)+cost; log(`Blood Ink: ${nb} letter${nb>1?"s":""} for ${cost} HP.`); try{ const pc=center("p"); numPop(pc.x,pc.top+20,`-${cost}`,8,"#c1272d"); updateBar("p"); flashRelics(["bloodink"]); }catch(e){} }
     C._bloodPaid=nb?cost:0;
     const r=await ca.apply(this,arguments);
-    cc._bloodPaid=0;
+    cc._bloodPaid=0; cc._bloodPaidNow=false;
     if(evo.length){ const kills=cc.es.filter((e,j)=>before[j]&&(e.hp<=0||e.dead)).length;
       if(kills){ for(const u of evo){ const gain=EVO_STEP*kills; const dt=G.deck.find(x=>x.uid===u); if(dt){ dt.evoSP=(dt.evoSP||0)+gain; }
           if(cc.t[u]) cc.t[u].evoSP=(cc.t[u].evoSP||0)+gain; toast(`${cc.t[u]?cc.t[u].ch:"Tile"} evolves: +${gain} Spell Power forever.`); }
@@ -6693,6 +6695,19 @@ const SAVE_VER=17;
     return s; }; }
 { const nr=newRun; newRun=function(){ const r=nr.apply(this,arguments); if(G) G.ver=SAVE_VER; return r; }; }
 HEROES.champion.play="Berserker with no shield. <b>Blood Ink</b> lets you type letters you don't have and pay for them in HP. The <b>Greatsword</b> doubles Blood tiles, and its 3-letter crit Breaks the enemy (Broken 3) and pays the Blood Ink HP back. The <b>Dumbbell</b> builds Might fast (+1 per Blood tile), and a 5-letter crit heals 2 × Might (max 25% Max HP). Passive: <b>Adrenaline</b> (below 50% HP: +0.5 Arcana).";
+
+/* ================= v1.7.3: Champion rework (no passive; Greatsword crit = Rage; Dumbbell crit heal by output) ================= */
+const DUMBBELL_HEAL_OF_OUTPUT=.5;
+// Greatsword Critical: + damage equal to the HP you are missing (added after Arcana, like Berserker's Blood)
+function rageBonus(){ if(typeof G==="undefined"||!G) return 0;
+  // the preview already counts the Blood Ink HP that this cast will cost
+  const pend=(typeof C!=="undefined"&&C&&!C._bloodPaidNow)?bloodCost(bloodTiles()):0;
+  return Math.max(0,G.maxHp-Math.max(1,G.hp-pend)); }
+{ const mb=midasBonus; midasBonus=function(R,w){ mb(R,w);
+    if(w&&w.id==="greatsword"&&R.crit){ const b=rageBonus(); if(b>0){ R.total+=b; R.rage=b; R.flat=(R.flat||[]).concat([{label:"Rage (missing HP)",v:b}]); R.notes.push(`+${b} Rage (crit: ${b} HP missing)`); } } }; }
+Object.assign(WEAPONS.greatsword,{desc:"Deal damage. Blood tiles in the word count double Spell Power.",crit:"Rage: deal extra damage equal to the HP you are missing."});
+Object.assign(WEAPONS.dumbbell,{desc:"Gain Might equal to output ÷ 5 (min 1), +1 for every Blood tile in the word.",crit:"Heal HP equal to half the output (at most 25% of your Max HP)."});
+HEROES.champion.play="Berserker with no shield and no passive. <b>Blood Ink</b> lets you type letters you don't have and pay for them in HP. The <b>Greatsword</b> doubles Blood tiles, and its 3-letter crit adds <b>Rage</b>: extra damage equal to the HP you are missing, so the lower you go the harder it hits. The <b>Dumbbell</b> builds Might (+1 per Blood tile), and its 5-letter crit is your only heal: half the output, at most 25% of Max HP.";
 
 /* ================= BOOT (with hot-reload state keeping) ================= */
 function start(data){

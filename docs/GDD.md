@@ -1,6 +1,6 @@
 # LEXICORE — Game Design Document
 
-> Version 1.7.1 (based on the playable prototype, 29 December 2026). Changes: see CHANGELOG.
+> Version 1.7.3 (based on the playable prototype, 29 December 2026). Changes: see CHANGELOG.
 > Playable prototype: https://feeva2498.github.io/Lexicore/
 > Data files: `../data/*.json` (generated from the prototype; treat them as the source of truth for numbers)
 
@@ -191,7 +191,7 @@ Spell Power = Σ tile Spell Power (wildcards = 0, Slimy tiles = 0; Level 2 +3, L
 Mult        = weapon Mult (×1, +0.5 per Hone, §11.3)
             + red paint Arcana (by red tiles in the cast: 1 → +0.5, 2 → +1, 3 → +1.5, 4 → +2.5, 5 → +4, 6+ → +6.5)
             + Σ relic Mult bonuses, checked word by word
-            + 3 Parrot, + 0.5 Adrenaline for The Champion below 50% HP
+            + 3 Parrot
 Single-tile casts: Mult 1 (+4 Monocle, +8 Hermit's Candle, +1.7 Twin Moons on Odd); weapon Arcana, Hone and red paint do not apply.
 
 Output      = floor(Spell Power × Mult)
@@ -199,6 +199,7 @@ Output      = floor(Spell Power × Mult)
             × 2 if Echo Draught is active
             + Midas Touch gold bonus (floor(gold/10), ×2 on Critical)
             + Berserker's Blood (attacks: +1 per 4 missing HP)
+            + Rage (Greatsword Critical: + missing HP)
             + Shield Slam (½ of current Shield)
 ```
 
@@ -218,7 +219,7 @@ Output      = floor(Spell Power × Mult)
 - **Score sequence (v1.7)**: pressing Cast no longer shows the result at once. The board counts it up in order, and inputs are blocked until it ends (a click speeds the rest up ~7×; all timings scale with reduced motion):
   1. **Spell Power**, tile by tile: each tile on the sigil bar hops and glows while its value is added (≈45–110 ms per tile, faster for long words), with a soft rising tick.
   2. **Spell Power bonuses**: Might/Robust and the `!` bonus, each as a tag under the board (`Might +3`).
-  3. **Arcana, one source at a time** (`R.steps`, same order as the formula: Hone, red paint, each relic in relic-bar order, Parrot, Adrenaline; for single tiles Monocle, Hermit's Candle, Twin Moons). Each step flashes its relic in the relic bar, adds a tag with the relic icon and value under the board (`Vowel Prism +4.35`) and bumps the Arcana number. **Every step adds heat**: crayon flames behind the board grow taller and wider (7 flickering tongues), and a **rising tone** plays (whole-tone steps up from G4, louder and with an added fifth as it climbs). Steps speed up slightly as they pile up (300 → 150 ms).
+  3. **Arcana, one source at a time** (`R.steps`, same order as the formula: Hone, red paint, each relic in relic-bar order, Parrot; for single tiles Monocle, Hermit's Candle, Twin Moons). Each step flashes its relic in the relic bar, adds a tag with the relic icon and value under the board (`Vowel Prism +4.35`) and bumps the Arcana number. **Every step adds heat**: crayon flames behind the board grow taller and wider (7 flickering tongues), and a **rising tone** plays (whole-tone steps up from G4, louder and with an added fifth as it climbs). Steps speed up slightly as they pile up (300 → 150 ms).
   4. **×2 steps** (Journal, Echo Draught) add 2 heat each.
   5. **Total**: counts up from 0 with an ease-in, then slams in (overshoot scale). Crit adds 2 heat, output ≥ 80 adds 1, ≥ 200 adds 2. The slam sound is a low drop + noise burst + a chord whose pitch and number of notes grow with heat; at heat ≥ 5 the screen shakes. Then the cast resolves as before (board fades upward).
   Heat tiers for the glow: 0–1 none, 2–4 small, 5–8 medium (numbers glow), 9+ large (total glows orange).
@@ -312,13 +313,11 @@ All heroes start with 99 gold, 1 Healing Draught and the 34-tile deck. They shar
 | **The Champion** (wolf, colour #e63946) | 88 | Greatsword, Dumbbell | Blood Ink | A grey wolf in a tattered red cape who has won every fight in the wastes, and lost the joy of winning. Somewhere above the clouds waits the one opponent no one has ever beaten. |
 | **The Mercenary** (rat2, colour #57cc4d) | 60 | Parrying Dagger, Utility Belt | Quick Gloves | A hooded rat who never asks why, only how much. The contract is simple: climb The Tower and remove whatever sits at the top. Nobody who took it has ever come back to collect. |
 
-**The Champion's passive**
-- **Adrenaline**: below 50% HP, every cast gets +0.5 Mult.
-- (The former *Undying* revive passive was removed: not an approved design.)
+**No hero has a passive.** (The Champion's former *Undying* revive and *Adrenaline* (+0.5 Mult below 50% HP) passives were removed; "low HP hits harder" now lives in the Greatsword's Critical.)
 
 **Design intent**
 - *Scholar*: balanced, medium/long words, rewarded for re-using strong words (Journal).
-- *Champion*: high HP, no shield, pays HP for power (Blood Ink letters, doubled by the Greatsword) and wins it back (Greatsword crit refund, capped Dumbbell crit heal); plays near low HP, where Adrenaline and Berserker's Blood (if found) pay off.
+- *Champion*: high HP, no shield, spends HP for power (Blood Ink letters, doubled by the Greatsword); the lower the HP, the harder a Greatsword Critical hits (Rage); the only heal is the Dumbbell Critical (½ output, max 25% Max HP); plays near low HP, where Adrenaline and Berserker's Blood (if found) pay off.
 - *Mercenary*: tempo; many short 1-Energy casts; `!` stacking; chains Criticals.
 
 ---
@@ -334,8 +333,8 @@ All heroes start with 99 gold, 1 Healing Draught and the 34-tile deck. They shar
 |---|---|---|---|---|---|---|
 | **Spellbook** | Scholar | attack | 2 | 5 | Deal damage. | Gain **+1 Energy next turn**. |
 | **Barrier** | Scholar | defense | 1 | 4 | Gain Shield. | Draw 3 tiles. |
-| **Greatsword** | Champion | attack | 2 | 3 | Deal damage. **Blood tiles** in the word count **double Spell Power** (shown as a *Blood edge ×2* step). | Inflict **3 Broken** on the target and **get back the HP paid for Blood Ink** on this cast (v1.7.1: no more self-damage). |
-| **Dumbbell** | Champion | buff | 1 | 5 | Gain Might equal to output ÷ 5 (min 1), **+1 per Blood tile** in the word. | Heal HP equal to 2 × your Might, **at most 25% of Max HP** (22 for the Champion). |
+| **Greatsword** | Champion | attack | 2 | 3 | Deal damage. **Blood tiles** in the word count **double Spell Power** (shown as a *Blood edge ×2* step). | **Rage**: deal extra damage **equal to the HP you are missing** (added after Arcana; Blood Ink HP paid for this cast already counts). No Broken, no self-damage (v1.7.3). |
+| **Dumbbell** | Champion | buff | 1 | 5 | Gain Might equal to output ÷ 5 (min 1), **+1 per Blood tile** in the word. | Heal HP equal to **half the output**, **at most 25% of Max HP** (22 for the Champion). The Champion's only heal. |
 | **Parrying Dagger** | Mercenary | attack | 1 | 3 | Deal damage. | Also gain Shield equal to the output. |
 | **Utility Belt** | Mercenary | utility | 1 | 4 | Forge Fragile [ ! ] tiles into your discard pile: 1 per 8 output (min 1, max 3). Put ! at the end of a word for bonus Spell Power. | Refund 1 Energy. |
 
@@ -423,7 +422,7 @@ v1.7: Blue (Robust) was removed and merged into Red (old blue tiles load as red)
 
 | Relic | Hero | Effect |
 |---|---|---|
-| **Blood Ink** | The Champion | Type letters you **don't have in hand**: each becomes a **Blood tile** (Level 1 Spell Power, counts for Critical and relics, gone after the cast). The cast costs HP by the number of Blood tiles (Fibonacci): **1 → 2 HP, 2 → 3, 3 → 5, 4 → 8, 5 → 13, 6+ → 21**. Keyboard: a letter with no tile left in hand adds a Blood tile; mouse: the 🩸 button next to Cast opens an A–Z picker. The button shows the cost (`🩸 −5`); Cast is disabled if HP − cost ≤ 0 (you can't pay with your last HP). HP is paid after the score sequence, before the weapon resolves; it counts as missing HP for Adrenaline and Berserker's Blood. Off in the tutorial. |
+| **Blood Ink** | The Champion | Type letters you **don't have in hand**: each becomes a **Blood tile** (Level 1 Spell Power, counts for Critical and relics, gone after the cast). The cast costs HP by the number of Blood tiles (Fibonacci): **1 → 2 HP, 2 → 3, 3 → 5, 4 → 8, 5 → 13, 6+ → 21**. Keyboard: a letter with no tile left in hand adds a Blood tile; mouse: the 🩸 button next to Cast opens an A–Z picker. The button shows the cost (`🩸 −5`); Cast is disabled if HP − cost ≤ 0 (you can't pay with your last HP). HP is paid when Cast is pressed, before the score sequence (the board preview already counts it); it counts as missing HP for Rage and Berserker's Blood. Off in the tutorial. |
 | **Quick Gloves** | The Mercenary | After the first word you cast in each combat, draw as many tiles as it used. |
 | **Journal** | The Scholar | The **second time you cast the same word in a combat**, its output is doubled (third time on: normal). The count resets every fight. **Click the Journal** (relic bar) to open its log: every word cast this combat, grouped *Cast once* (next cast doubles), *Cast twice* (already doubled) and *3+ times* (with the count). |
 

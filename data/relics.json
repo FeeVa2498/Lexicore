@@ -148,7 +148,7 @@
       "category": "starter",
       "hero": "champion",
       "description": "Starter relic of The Champion. Type letters you don't have in hand: each one becomes a Blood tile (Level 1, gone after the cast). The cast costs HP by the number of Blood tiles: 1 → 2 HP, 2 → 3, 3 → 5, 4 → 8, 5 → 13, 6 or more → 21. It can't cost your last HP.",
-      "rules": "Keyboard: a letter key with no matching (unlocked) tile left in hand adds a Blood tile to the bar. Mouse: the blood-drop button next to Cast opens an A–Z picker. Blood tiles are A–Z only, Level 1 Spell Power, count for Critical length and relics, are never in hand or piles, and vanish when removed from the bar or after the cast. Cost table [0,2,3,5,8,13,21] by count (6+ = 21), paid after the score sequence and before the weapon resolves; the Cast button is disabled when HP − cost ≤ 0. Paid HP counts as missing HP (Adrenaline, Berserker's Blood). Not available in the tutorial.",
+      "rules": "Keyboard: a letter key with no matching (unlocked) tile left in hand adds a Blood tile to the bar. Mouse: the blood-drop button next to Cast opens an A–Z picker. Blood tiles are A–Z only, Level 1 Spell Power, count for Critical length and relics, are never in hand or piles, and vanish when removed from the bar or after the cast. Cost table [0,2,3,5,8,13,21] by count (6+ = 21), paid when Cast is pressed, before the score sequence (the preview already counts it); the Cast button is disabled when HP − cost ≤ 0. Paid HP counts as missing HP (Greatsword Rage, Berserker's Blood). Not available in the tutorial.",
       "bloodCost": [
         0,
         2,

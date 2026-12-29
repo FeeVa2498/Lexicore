@@ -39,7 +39,7 @@
       ],
       "startingRelic": "bloodink",
       "charSelectText": "A grey wolf in a tattered red cape who has won every fight in the wastes, and lost the joy of winning. Somewhere above the clouds waits the one opponent no one has ever beaten.",
-      "playstyle": "Berserker with no shield. <b>Blood Ink</b> lets you type letters you don't have and pay for them in HP. The <b>Greatsword</b> doubles Blood tiles, and its 3-letter crit Breaks the enemy (Broken 3) and pays the Blood Ink HP back. The <b>Dumbbell</b> builds Might fast (+1 per Blood tile), and a 5-letter crit heals 2 × Might (max 25% Max HP). Passive: <b>Adrenaline</b> (below 50% HP: +0.5 Arcana).",
+      "playstyle": "Berserker with no shield and no passive. <b>Blood Ink</b> lets you type letters you don't have and pay for them in HP. The <b>Greatsword</b> doubles Blood tiles, and its 3-letter crit adds <b>Rage</b>: extra damage equal to the HP you are missing, so the lower you go the harder it hits. The <b>Dumbbell</b> builds Might (+1 per Blood tile), and its 5-letter crit is your only heal: half the output, at most 25% of Max HP.",
       "who": "A red wolf who has beaten every rival in the wastes and grown bored of winning.",
       "why": "Looking for a real challenge. Rumor says the master of The Tower has never lost.",
       "ending": {

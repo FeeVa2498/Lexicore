@@ -6,6 +6,13 @@ Shared copies live in the Google Drive folder *Lexicore / Doc / New Version* (up
 
 ---
 
+## 2026-12-29 · v1.7.3 – Champion rework: no passive, Rage crit
+- **Adrenaline removed**: no hero has a passive any more.
+- **Greatsword** Critical is now **Rage**: + damage equal to the HP you are missing (88 HP → +0, 44 → +44, 22 → +66). Broken 3 and the Blood Ink refund were removed. Blood tiles still count double Spell Power.
+- **Dumbbell** Critical heals **half the output**, at most 25% of Max HP. It is the Champion's only heal.
+- Blood Ink HP is now paid when Cast is pressed, before the score sequence, so Rage on the board already counts it (the preview counts the pending cost too). The score sequence shows Rage as its own step.
+- GDD §4.5, §5, §6.1, §8.1. Data: `weapons.json`, `heroes.json`, `relics.json`. Porting guide §4.1, §4.2. C#: `Scoring.cs` (Adrenaline removed, `Rage`), `V17Rules.cs`. Golden scoring 1,908/1,908, golden combat regenerated.
+
 ## 2026-12-29 · v1.7.2 – Fix: old Champion saves
 - A Champion run saved before v1.7 had Berserker's Blood as its starter; on load it is now swapped for **Blood Ink** (saves carry `ver: 17` from now on). Champion select/help text updated for the new weapons.
 

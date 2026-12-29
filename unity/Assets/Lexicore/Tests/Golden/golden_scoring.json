@@ -84793,7 +84793,7 @@
     "valid": true,
     "spellPower": 8,
     "mult": 1,
-    "output": 18,
+    "output": 61,
     "crit": true,
     "singleTile": false,
     "words": [
@@ -84839,8 +84839,8 @@
    "expected": {
     "valid": true,
     "spellPower": 8,
-    "mult": 1.5,
-    "output": 23,
+    "mult": 1,
+    "output": 64,
     "crit": true,
     "singleTile": false,
     "words": [
@@ -84886,8 +84886,8 @@
    "expected": {
     "valid": true,
     "spellPower": 8,
-    "mult": 1.5,
-    "output": 29,
+    "mult": 1,
+    "output": 93,
     "crit": true,
     "singleTile": false,
     "words": [
@@ -84933,8 +84933,8 @@
    "expected": {
     "valid": true,
     "spellPower": 8,
-    "mult": 1.5,
-    "output": 33,
+    "mult": 1,
+    "output": 116,
     "crit": true,
     "singleTile": false,
     "words": [
@@ -84980,8 +84980,8 @@
    "expected": {
     "valid": true,
     "spellPower": 8,
-    "mult": 1.5,
-    "output": 12,
+    "mult": 1,
+    "output": 8,
     "crit": false,
     "singleTile": false,
     "words": [
@@ -85487,8 +85487,8 @@
    "expected": {
     "valid": true,
     "spellPower": 21,
-    "mult": 1.5,
-    "output": 42,
+    "mult": 1,
+    "output": 32,
     "crit": false,
     "singleTile": false,
     "words": [
@@ -85540,8 +85540,8 @@
    "expected": {
     "valid": true,
     "spellPower": 21,
-    "mult": 1.5,
-    "output": 48,
+    "mult": 1,
+    "output": 38,
     "crit": false,
     "singleTile": false,
     "words": [
@@ -85593,8 +85593,8 @@
    "expected": {
     "valid": true,
     "spellPower": 21,
-    "mult": 1.5,
-    "output": 52,
+    "mult": 1,
+    "output": 42,
     "crit": false,
     "singleTile": false,
     "words": [
@@ -85646,8 +85646,8 @@
    "expected": {
     "valid": true,
     "spellPower": 21,
-    "mult": 1.5,
-    "output": 31,
+    "mult": 1,
+    "output": 21,
     "crit": true,
     "singleTile": false,
     "words": [
@@ -86201,8 +86201,8 @@
    "expected": {
     "valid": true,
     "spellPower": 18,
-    "mult": 1.5,
-    "output": 38,
+    "mult": 1,
+    "output": 29,
     "crit": false,
     "singleTile": false,
     "words": [
@@ -86260,8 +86260,8 @@
    "expected": {
     "valid": true,
     "spellPower": 18,
-    "mult": 1.5,
-    "output": 44,
+    "mult": 1,
+    "output": 35,
     "crit": false,
     "singleTile": false,
     "words": [
@@ -86319,8 +86319,8 @@
    "expected": {
     "valid": true,
     "spellPower": 18,
-    "mult": 1.5,
-    "output": 48,
+    "mult": 1,
+    "output": 39,
     "crit": false,
     "singleTile": false,
     "words": [
@@ -86378,8 +86378,8 @@
    "expected": {
     "valid": true,
     "spellPower": 18,
-    "mult": 1.5,
-    "output": 27,
+    "mult": 1,
+    "output": 18,
     "crit": false,
     "singleTile": false,
     "words": [
@@ -86940,8 +86940,8 @@
    "expected": {
     "valid": true,
     "spellPower": 16,
-    "mult": 1.5,
-    "output": 35,
+    "mult": 1,
+    "output": 27,
     "crit": false,
     "singleTile": false,
     "words": [
@@ -87000,8 +87000,8 @@
    "expected": {
     "valid": true,
     "spellPower": 16,
-    "mult": 1.5,
-    "output": 41,
+    "mult": 1,
+    "output": 33,
     "crit": false,
     "singleTile": false,
     "words": [
@@ -87060,8 +87060,8 @@
    "expected": {
     "valid": true,
     "spellPower": 16,
-    "mult": 1.5,
-    "output": 45,
+    "mult": 1,
+    "output": 37,
     "crit": false,
     "singleTile": false,
     "words": [
@@ -87120,8 +87120,8 @@
    "expected": {
     "valid": true,
     "spellPower": 16,
-    "mult": 1.5,
-    "output": 24,
+    "mult": 1,
+    "output": 16,
     "crit": false,
     "singleTile": false,
     "words": [
@@ -87534,7 +87534,7 @@
     "valid": true,
     "spellPower": 8,
     "mult": 1,
-    "output": 18,
+    "output": 61,
     "crit": true,
     "singleTile": true,
     "words": [
@@ -87581,7 +87581,7 @@
     "valid": true,
     "spellPower": 8,
     "mult": 1,
-    "output": 19,
+    "output": 64,
     "crit": true,
     "singleTile": true,
     "words": [
@@ -87628,7 +87628,7 @@
     "valid": true,
     "spellPower": 8,
     "mult": 1,
-    "output": 25,
+    "output": 93,
     "crit": true,
     "singleTile": true,
     "words": [
@@ -87675,7 +87675,7 @@
     "valid": true,
     "spellPower": 8,
     "mult": 1,
-    "output": 29,
+    "output": 116,
     "crit": true,
     "singleTile": true,
     "words": [
@@ -88671,8 +88671,8 @@
    "expected": {
     "valid": true,
     "spellPower": 21,
-    "mult": 1.5,
-    "output": 86,
+    "mult": 1,
+    "output": 66,
     "crit": true,
     "singleTile": false,
     "words": [
@@ -94685,7 +94685,7 @@
     "valid": true,
     "spellPower": 22,
     "mult": 1,
-    "output": 22,
+    "output": 50,
     "crit": true,
     "singleTile": false,
     "words": [
@@ -94825,7 +94825,7 @@
     "valid": true,
     "spellPower": 26,
     "mult": 1,
-    "output": 26,
+    "output": 54,
     "crit": true,
     "singleTile": false,
     "words": [
@@ -95237,7 +95237,7 @@
     "valid": true,
     "spellPower": 28,
     "mult": 1,
-    "output": 28,
+    "output": 56,
     "crit": true,
     "singleTile": true,
     "words": [

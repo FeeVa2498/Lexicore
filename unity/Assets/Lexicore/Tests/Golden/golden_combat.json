@@ -418,7 +418,7 @@
   },
   {
    "id": "c005",
-   "desc": "Greatsword crit: Broken 3, no self damage (v1.7.1)",
+   "desc": "Greatsword crit: Rage = missing HP (v1.7.3)",
    "setup": {
     "hero": "champion",
     "act": 1,
@@ -450,6 +450,7 @@
       "ch": "W"
      }
     ],
+    "hp": 40,
     "enemies": [
      {
       "id": "slime"
@@ -460,62 +461,42 @@
     "type": "cast"
    },
    "expected": {
-    "result": "continue",
+    "result": "combatWon",
     "player": {
-     "hp": 88,
+     "hp": 40,
      "maxHp": 88,
-     "gold": 0,
-     "potions": [],
-     "block": 0,
-     "might": 0,
-     "robust": 0,
-     "poison": 0,
-     "weaken": 0,
-     "broken": 0,
-     "curse": 0,
-     "frustrated": 0,
-     "thorns": 0,
-     "energy": 8,
-     "nextEnergy": 0,
-     "nextDraw": 0,
-     "turn": 1
+     "gold": 43,
+     "potions": [
+      "phoenix"
+     ]
     },
     "enemies": [
      {
       "id": "slime",
-      "hp": 31,
+      "hp": 0,
       "max": 40,
       "block": 0,
       "might": 0,
       "thorns": 0,
       "poison": 0,
-      "broken": 3,
+      "broken": 0,
       "stun": 0,
       "field": 0,
       "form": null,
       "moveIndex": 0,
-      "dead": false
+      "dead": true
      }
     ],
-    "piles": {
-     "hand": 0,
-     "draw": 34,
-     "discard": 3,
-     "banished": 0,
-     "fragileInHand": 0,
-     "level2InHand": 0,
-     "debuffedTiles": {}
-    },
-    "enemyCount": 1,
     "log": [
-     "SAW: 9 × 1 = 9 · CRIT",
-     "Critical! Broken 3."
+     "SAW: 9 × 1 = 57 · CRIT",
+     "Critical! Rage: +48 damage (48 HP missing).",
+     "Green Slime is defeated!"
     ]
    }
   },
   {
    "id": "c006",
-   "desc": "Greatsword crit with big output: still no self damage",
+   "desc": "Greatsword crit with big output: Rage, no Broken",
    "setup": {
     "hero": "champion",
     "act": 1,
@@ -588,7 +569,7 @@
       "might": 0,
       "thorns": 0,
       "poison": 0,
-      "broken": 3,
+      "broken": 0,
       "stun": 0,
       "field": 0,
       "form": null,
@@ -608,7 +589,7 @@
     "enemyCount": 1,
     "log": [
      "JAW: 36 × 1 = 36 · CRIT",
-     "Critical! Broken 3."
+     "Critical! Rage: no HP missing, no bonus."
     ]
    }
   },
@@ -673,9 +654,9 @@
     "player": {
      "hp": 88,
      "maxHp": 88,
-     "gold": 43,
+     "gold": 55,
      "potions": [
-      "tonic"
+      "fire"
      ]
     },
     "enemies": [
@@ -1116,7 +1097,7 @@
   },
   {
    "id": "c012",
-   "desc": "Dumbbell crit: heal 2 x Might, max 25% Max HP",
+   "desc": "Dumbbell crit: heal half the output, max 25% Max HP",
    "setup": {
     "hero": "champion",
     "act": 1,
@@ -1175,7 +1156,7 @@
    "expected": {
     "result": "continue",
     "player": {
-     "hp": 66,
+     "hp": 60,
      "maxHp": 88,
      "gold": 0,
      "potions": [],
@@ -1223,7 +1204,7 @@
     "log": [
      "ZEBRA: 21 × 1 = 21 · CRIT",
      "Reps: +4 Might.",
-     "Critical! Heal 16 (2 × Might, max 25% Max HP)."
+     "Critical! Heal 10 (½ output, max 25% Max HP)."
     ]
    }
   },
@@ -5102,7 +5083,7 @@
     "enemies": [
      {
       "id": "warden",
-      "hp": 180,
+      "hp": 190,
       "max": 225,
       "block": 0,
       "might": 0,
@@ -5127,7 +5108,7 @@
     },
     "enemyCount": 1,
     "log": [
-     "ZEBRA: 21 × 1.5 = 45"
+     "ZEBRA: 21 × 1 = 35"
     ]
    }
   },
@@ -6437,7 +6418,7 @@
      "JAZZ: 113 × 1 = 113",
      "Firewall: the damage cap is reached, your turn ends.",
      "LEXICORE uses Parse.",
-     "4 tile(s) became Cursed: K ? N E",
+     "4 tile(s) became Cursed: Y A F Z",
      "LEXICORE gains 26 Block.",
      "Syntax Filter: F tiles are worth 0 this turn."
     ]
@@ -6639,7 +6620,7 @@
     "enemyCount": 1,
     "log": [
      "Poison deals 4 at the end of your turn.",
-     "4 tile(s) became Slimy: U I M I"
+     "4 tile(s) became Slimy: L A F E"
     ]
    }
   },
@@ -6935,7 +6916,7 @@
     "enemyCount": 1,
     "log": [
      "Smoldering tiles burn you for 2.",
-     "4 tile(s) became Slimy: A Y L T"
+     "4 tile(s) became Slimy: Z E C N"
     ]
    }
   },
@@ -7038,7 +7019,7 @@
     "enemyCount": 1,
     "log": [
      "Condemned C is banished until this fight ends.",
-     "4 tile(s) became Slimy: ? O G I"
+     "4 tile(s) became Slimy: X L G A"
     ]
    }
   },
@@ -7450,7 +7431,7 @@
     "log": [
      "Gemini Left uses Brace.",
      "Gemini Left gains 16 Block.",
-     "4 tile(s) became Locked: U A Q O",
+     "4 tile(s) became Locked: A S Y ?",
      "Gemini Right uses Pinch.",
      "Gemini Right attacks for 34."
     ]
@@ -7912,7 +7893,7 @@
     },
     "enemyCount": 2,
     "log": [
-     "4 tile(s) became Slimy: B V J ?",
+     "4 tile(s) became Slimy: H K U E",
      "Sporeling bursts! You are hit by 4 Poisoned.",
      "Sporeling is defeated!"
     ]
@@ -8461,7 +8442,7 @@
      "Prisoner Zero gains 18 Block.",
      "Prisoner Zero gains 2 Might.",
      "Prisoner Zero uses Scream.",
-     "3 tile(s) became Cursed: R M ?",
+     "3 tile(s) became Cursed: M G T",
      "Prisoner Zero attacks for 12."
     ]
    }
@@ -8803,9 +8784,9 @@
     "player": {
      "hp": 70,
      "maxHp": 70,
-     "gold": 45,
+     "gold": 52,
      "potions": [
-      "ink"
+      "clarity"
      ]
     },
     "enemies": [
@@ -8826,7 +8807,7 @@
      }
     ],
     "log": [
-     "4 tile(s) became Slimy: X H U A",
+     "4 tile(s) became Slimy: A I F ?",
      "Green Slime takes 5 Poison.",
      "Green Slime is defeated!"
     ]
@@ -9269,7 +9250,7 @@
     },
     "enemyCount": 1,
     "log": [
-     "4 tile(s) became Slimy: B C D O",
+     "4 tile(s) became Slimy: J E D M",
      "Wind-up Key: +1 Energy."
     ]
    }
@@ -9374,7 +9355,7 @@
     },
     "enemyCount": 1,
     "log": [
-     "4 tile(s) became Slimy: ? W P E"
+     "4 tile(s) became Slimy: V ? U T"
     ]
    }
   },
@@ -10321,7 +10302,7 @@
     "player": {
      "hp": 70,
      "maxHp": 70,
-     "gold": 11,
+     "gold": 10,
      "potions": [],
      "block": 0,
      "might": 0,

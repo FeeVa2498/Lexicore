@@ -37,10 +37,11 @@ namespace Lexicore.Core
         public List<string> Fired = new List<string>();
         public Dictionary<string, double> RelicMult = new Dictionary<string, double>();
         public bool Journal;
+        public int Rage;                   // v1.7.3 Greatsword crit bonus (missing HP), included in Output
         public List<string> Notes = new List<string>();
         public string WordKey => Words == null ? null : string.Join(",", Words);
         public double BaseArcana;          // weapon Arcana before Hone (or 1 for single tiles)
-        /// <summary>v1.7 score sequence: each Arcana source in the order the prototype adds it (Hone, red paint, relics, Parrot, Adrenaline). Animate these one by one.</summary>
+        /// <summary>v1.7 score sequence: each Arcana source in the order the prototype adds it (Hone, red paint, relics, Parrot). Animate these one by one.</summary>
         public List<ScoreStep> ArcanaSteps = new List<ScoreStep>();
         /// <summary>Spell Power added on top of the tiles (Might/Robust, '!' bonus), in order.</summary>
         public List<ScoreStep> SpellSteps = new List<ScoreStep>();
@@ -168,7 +169,7 @@ namespace Lexicore.Core
             string key = string.Join(",", words);
             if (ctx.Has("parrot") && ctx.LastWord != null && ctx.LastWord == key) { R.Mult += 3; R.Fired.Add("parrot"); R.ArcanaSteps.Add(new ScoreStep("parrot", 3)); }
             if (k > 0) { R.SpellPower += bangBonus; R.Exclamations = k; R.SpellSteps.Add(new ScoreStep("bang", bangBonus)); }
-            if (ctx.Hero == "champion" && ctx.Hp < ctx.MaxHp / 2.0) { R.Mult += 0.5; R.ArcanaSteps.Add(new ScoreStep("adrenaline", 0.5)); }      // Adrenaline
+            // (v1.7.3: the Champion's Adrenaline passive was removed)
             R.Crit = R.Letters.Length + k == w.Sigil;                                   // '!' tiles count toward the sigil
             R.Mult = Round2(R.Mult);
             R.Output = (int)Math.Floor(R.SpellPower * R.Mult);
@@ -178,12 +179,14 @@ namespace Lexicore.Core
             return R;
         }
 
-        /// <summary>Added after Mult (prototype midasBonus + Berserker's Blood wrapper): Midas gold, Shield Slam half Shield, Blood missing HP.</summary>
+        /// <summary>Added after Mult (prototype midasBonus + wrappers): Midas gold, Shield Slam half Shield, Berserker's Blood missing HP / 4, Greatsword crit Rage.</summary>
         static void AddFlatBonuses(ScoreResult R, WeaponDef w, ScoreContext ctx)
         {
             if (w.Id == "midas") { int gb = ctx.Gold / 10 * (R.Crit ? 2 : 1); R.Output += gb; }
             if (w.Id == "slam") { R.Output += ctx.Block / 2; }
             if (w.Kind == WeaponKind.Attack && ctx.Has("blood")) { int b = (ctx.MaxHp - ctx.Hp) / 4; if (b > 0) { R.Output += b; R.Fired.Add("blood"); } }
+            // v1.7.3 Greatsword Critical "Rage": + the HP you are missing. ctx.Hp must already include the Blood Ink HP paid for this cast.
+            if (w.Id == "greatsword" && R.Crit) { int rage = System.Math.Max(0, ctx.MaxHp - ctx.Hp); if (rage > 0) { R.Output += rage; R.Rage = rage; } }
         }
 
         /// <summary>v1.7.1 Greatsword: Blood tiles (Blood Ink) count double Spell Power.</summary>

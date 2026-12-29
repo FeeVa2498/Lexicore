@@ -27,12 +27,11 @@ namespace Lexicore.Core
         public const int PainterMaxTiles = 3;    // Painter mini-game
         public const double ActEventChance = 0.55;
 
-        // v1.7.1 Champion weapons
+        // Champion weapons (v1.7.3)
         public const int BloodEdgeMult = 2;          // Greatsword: Blood tiles count x2 Spell Power (in Scoring.Evaluate)
-        // Greatsword crit: Broken 3 and refund the HP paid for Blood Ink on this cast (no more self-damage).
-        public static int GreatswordCritRefund(int bloodPaid, int hp, int maxHp) => System.Math.Max(0, System.Math.Min(bloodPaid, maxHp - hp));
-        // Dumbbell: Might = max(1, floor(output / 5)) + Blood tiles in the word; crit heal = min(2 x Might, floor(25% Max HP)).
+        // Greatsword crit "Rage": + missing HP to the output (in Scoring.Evaluate). No Broken, no refund. No Adrenaline passive any more.
+        // Dumbbell: Might = max(1, floor(output / 5)) + Blood tiles in the word; crit heal = min(floor(output / 2), floor(25% Max HP)). The Champion's only heal.
         public static int DumbbellMight(int output, int bloodTiles) => System.Math.Max(1, output / 5) + bloodTiles;
-        public static int DumbbellCritHeal(int might, int maxHp) => System.Math.Min(2 * might, maxHp / 4); // "?" node: chance of an unseen Act event instead of a mini-game
+        public static int DumbbellCritHeal(int output, int maxHp) => System.Math.Min(output / 2, maxHp / 4);
     }
 }

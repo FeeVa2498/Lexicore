@@ -162,13 +162,13 @@ Output pipeline (in this order):
 ```
 SpellPower = Σ tile SP + Might (attack weapons) / Robust (defense weapons)      [single-tile casts: no Might/Robust]
 Mult       = weapon Mult + 0.5 × Hone(weapon) + red paint Arcana (V17.PaintArcana(red tiles in the cast))
-           + Σ over relics (Σ over words of length ≥ 2: relic bonus; Twin Moons uses ctx.Parity) + Parrot 3 + Adrenaline 0.5
+           + Σ over relics (Σ over words of length ≥ 2: relic bonus; Twin Moons uses ctx.Parity) + Parrot 3
              [single tile: Mult 1 + Monocle 4 + Hermit's Candle 8 + Twin Moons 1.7 if Parity == odd; no Hone, no red paint]
 SpellPower += ! bonus (2,4,6,10,16,26,42 per extra ! in a run)
 Crit       = letters + ! count == sigil
 Mult       = round(Mult, 2)
 Output     = floor(SpellPower × Mult)
-           + Midas floor(gold/10) (×2 on crit) + Shield Slam floor(Shield/2) + Berserker's Blood floor(missing HP/4) [attack weapons]
+           + Midas floor(gold/10) (×2 on crit) + Shield Slam floor(Shield/2) + Berserker's Blood floor(missing HP/4) [attack weapons] + Greatsword crit Rage (missing HP)
            × 2 Journal (this word key cast exactly once before in this combat)
 — then, in cast(): × 2 Echo Draught; Too Tall halving, Hammer ×2 and Chalk Tally ×2 apply to the attack damage only.
 ```
@@ -182,8 +182,8 @@ Output     = floor(SpellPower × Mult)
    An easter-egg attempt unlocks its achievement here.
    v1.7: Blood Ink: if Hp − `V17.BloodCost(blood tiles)` ≤ 0, refuse with a toast and a bar shake.
 2. **Score sequence** (v1.7, GDD §4.5): inputs are blocked (`busy`) while the board counts Spell Power tile by tile, then every `ScoreResult.ArcanaSteps` entry one by one (relic flash + tag + rising tone + bigger flames), then the total slam. Purely visual: it must not change any number or consume randomness that the rules use.
-   Then pay Blood Ink HP (`G.hp = max(1, hp − cost)`, red number pop) and remember it as `bloodPaid` for the Greatsword crit refund.
-   v1.7.1 Champion weapons: Greatsword doubles Blood tiles' Spell Power (in `Scoring.Evaluate`), its crit = Broken 3 + `V17.GreatswordCritRefund` (no self-damage); Dumbbell Might = `V17.DumbbellMight(output, bloodTiles)`, crit heal = `V17.DumbbellCritHeal`.
+   v1.7.3 Champion: no passive (Adrenaline removed). Greatsword doubles Blood tiles' Spell Power, and its crit adds **Rage** = missing HP to the output (both in `Scoring.Evaluate`; pass `ctx.Hp` after the Blood Ink payment, the board preview also subtracts the pending cost). No Broken, no refund. Dumbbell Might = `V17.DumbbellMight(output, bloodTiles)`, crit heal = `V17.DumbbellCritHeal(output, maxHp)` = min(½ output, 25% Max HP), the Champion's only heal.
+   Order change: Blood Ink HP is paid **before** the score sequence.
    Echo Draught armed: Output ×2, disarm.
 3. Pay Energy. Remember Frustrated stacks **before** the cast (`fr`).
 4. For each cast tile:
