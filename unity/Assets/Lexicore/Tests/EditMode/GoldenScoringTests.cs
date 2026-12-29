@@ -37,6 +37,7 @@ namespace Lexicore.Tests
             var tile = new Tile(uid, ((string)t["ch"])[0]);
             if (t.TryGetValue("lvl", out var l)) tile.Level = MiniJson.Int(l);
             if (t.TryGetValue("paint", out var p)) tile.Paint = Tile.ParsePaint((string)p);
+            if (t.TryGetValue("blood", out var bl) && MiniJson.Bool(bl)) { tile.Blood = true; tile.Fragile = true; }
             if (t.TryGetValue("evo", out var ev) && MiniJson.Bool(ev)) { tile.Evolving = true; tile.EvoSP = t.TryGetValue("evoSP", out var es) ? MiniJson.Int(es) : 0; }
             if (t.TryGetValue("deb", out var d)) { tile.Debuff = Tile.ParseDebuff((string)d); tile.DebuffTurns = tile.Debuff == TileDebuff.Lock ? 2 : tile.Debuff == TileDebuff.Condemn ? 1 : 0; }
             return tile;

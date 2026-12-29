@@ -6,6 +6,11 @@ Shared copies live in the Google Drive folder *Lexicore / Doc / New Version* (up
 
 ---
 
+## 2026-12-29 · v1.7.1 – Champion weapons fit Blood Ink
+- **Greatsword**: Blood tiles in the word count **double Spell Power**. Critical: Broken 3 and **refunds the HP paid for Blood Ink** on that cast. The old self-damage (20% of output) is gone.
+- **Dumbbell**: Might gained +1 per Blood tile in the word. Critical heal (2 × Might) is capped at **25% of Max HP**.
+- GDD §5, §6.1. Data: `weapons.json`. Porting guide §4.2. C#: `Scoring.cs` (Blood edge), `V17Rules.cs`, `Tiles.Blood` in the tests; golden scoring **1,908 / 1,908** (21 new Blood tile cases), golden combat regenerated.
+
 ## 2026-12-29 · v1.7 – Paint rework, Blood Ink, Hone, Act events, single-letter build, score sequence
 - **Paints**: **Red** now adds **Arcana** by the number of red tiles in the cast (Fibonacci × 0.5: 1 → +0.5, 2 → +1, 3 → +1.5, 4 → +2.5, 5 → +4, 6+ → +6.5 cap), any weapon, not on single tiles. **Blue removed** (merged into red; old blue tiles load as red). **Gold** gives gold by count (Fibonacci × 2: +2, +4, +6, +10, +16, +26). Green unchanged. **Painter**: up to **3** tiles (was 5).
 - **The Champion's new starter relic: Blood Ink**: type letters you don't have; each becomes a one-use Blood tile; the cast costs 2 / 3 / 5 / 8 / 13 / 21 HP by the number of Blood tiles; can't cost your last HP. 🩸 picker button next to Cast. **Berserker's Blood** is now a common relic.

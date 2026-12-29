@@ -210,9 +210,9 @@
       "energyCost": 2,
       "critLength": 3,
       "mult": 1,
-      "effect": "Deal damage.",
-      "critEffect": "Inflict 3 Broken on the target, but you lose HP equal to 20% of the output (min 2).",
-      "formula": "damage = output; crit: target broken +3, self HP -= max(2, floor(output*0.2))",
+      "effect": "Deal damage. Blood tiles in the word count double Spell Power.",
+      "critEffect": "Inflict 3 Broken on the target, and get back the HP you paid for Blood Ink on this cast.",
+      "formula": "spellPower += Σ blood tile SP (×2 total); damage = output; crit: target broken +3 (if alive), heal min(bloodPaidThisCast, maxHp-hp). No self-damage (v1.7.1).",
       "shopPrice": null,
       "secret": "Really a giant keyboard disguised as a greatsword."
     },
@@ -224,9 +224,9 @@
       "energyCost": 1,
       "critLength": 5,
       "mult": 1,
-      "effect": "Gain Might equal to output ÷ 5 (min 1).",
-      "critEffect": "Heal HP equal to 2 × your Might.",
-      "formula": "might += max(1, floor(output/5)); crit: heal 2 × might",
+      "effect": "Gain Might equal to output ÷ 5 (min 1), +1 for every Blood tile in the word.",
+      "critEffect": "Heal HP equal to 2 × your Might (at most 25% of your Max HP).",
+      "formula": "might += max(1, floor(output/5)) + bloodTiles; crit: heal min(2 × might, floor(maxHp × 0.25))",
       "shopPrice": null
     },
     {

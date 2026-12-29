@@ -1,6 +1,6 @@
 # LEXICORE — Game Design Document
 
-> Version 1.7 (based on the playable prototype, 29 December 2026). Changes: see CHANGELOG.
+> Version 1.7.1 (based on the playable prototype, 29 December 2026). Changes: see CHANGELOG.
 > Playable prototype: https://feeva2498.github.io/Lexicore/
 > Data files: `../data/*.json` (generated from the prototype; treat them as the source of truth for numbers)
 
@@ -318,7 +318,7 @@ All heroes start with 99 gold, 1 Healing Draught and the 34-tile deck. They shar
 
 **Design intent**
 - *Scholar*: balanced, medium/long words, rewarded for re-using strong words (Journal).
-- *Champion*: high HP, no shield, pays HP for power (Blood Ink letters, Greatsword crit); plays near low HP, where Adrenaline and Berserker's Blood (if found) pay off.
+- *Champion*: high HP, no shield, pays HP for power (Blood Ink letters, doubled by the Greatsword) and wins it back (Greatsword crit refund, capped Dumbbell crit heal); plays near low HP, where Adrenaline and Berserker's Blood (if found) pay off.
 - *Mercenary*: tempo; many short 1-Energy casts; `!` stacking; chains Criticals.
 
 ---
@@ -334,8 +334,8 @@ All heroes start with 99 gold, 1 Healing Draught and the 34-tile deck. They shar
 |---|---|---|---|---|---|---|
 | **Spellbook** | Scholar | attack | 2 | 5 | Deal damage. | Gain **+1 Energy next turn**. |
 | **Barrier** | Scholar | defense | 1 | 4 | Gain Shield. | Draw 3 tiles. |
-| **Greatsword** | Champion | attack | 2 | 3 | Deal damage. | Inflict **3 Broken** on the target, but you lose HP equal to 20% of the output (min 2). |
-| **Dumbbell** | Champion | buff | 1 | 5 | Gain Might equal to output ÷ 5 (min 1). | Heal HP equal to 2 × your Might. |
+| **Greatsword** | Champion | attack | 2 | 3 | Deal damage. **Blood tiles** in the word count **double Spell Power** (shown as a *Blood edge ×2* step). | Inflict **3 Broken** on the target and **get back the HP paid for Blood Ink** on this cast (v1.7.1: no more self-damage). |
+| **Dumbbell** | Champion | buff | 1 | 5 | Gain Might equal to output ÷ 5 (min 1), **+1 per Blood tile** in the word. | Heal HP equal to 2 × your Might, **at most 25% of Max HP** (22 for the Champion). |
 | **Parrying Dagger** | Mercenary | attack | 1 | 3 | Deal damage. | Also gain Shield equal to the output. |
 | **Utility Belt** | Mercenary | utility | 1 | 4 | Forge Fragile [ ! ] tiles into your discard pile: 1 per 8 output (min 1, max 3). Put ! at the end of a word for bonus Spell Power. | Refund 1 Energy. |
 

@@ -2177,6 +2177,7 @@ function evaluate(tiles, w, check){
     R.valid=true; R.fallback=true; R.L=letters.join(""); R.words=letters.map((L,i)=>L+"!".repeat(runs[i]));
     R.chips=parts.reduce((s,p,i)=>s+tileChip(p[0],letters[i]),0); R.mult=1; R.notes.push(parts.length>1?"Single letters: Mult 1, no relics":"Single tile: Mult 1, no relics");
     if(k){ R.chips+=bangBonus; R.bang=k; R.notes.push(`${"!".repeat(k)} +${bangBonus} Spell Power`); R.spSteps.push({label:"!".repeat(k),v:bangBonus}); }
+    bloodEdge(R,tiles,w);
     if(parts.length===1&&typeof G!=="undefined"&&G) singleBonus(R,parts[0][0],runs[0]);
     R.mult=+R.mult.toFixed(2); R.total=R.mult>1?Math.floor(R.chips*R.mult):R.chips;
     R.crit=(R.L.length+k)===w.sigil; midasBonus(R,w);
@@ -2210,7 +2211,7 @@ function evaluate(tiles, w, check){
   R.chips = sp.reduce((a,b)=>a+b,0);
   const statBonus = w.kind==="atk" ? C.p.might : w.kind==="def" ? C.p.robust : 0;
   if(statBonus){ R.chips+=statBonus; R.notes.push(`+${statBonus} ${w.kind==="atk"?"Might":"Robust"}`); R.spSteps.push({label:w.kind==="atk"?"Might":"Robust",v:statBonus}); }
-  R.mult = w.mult; wordBonus(R,tiles,w);
+  R.mult = w.mult; bloodEdge(R,tiles,w); wordBonus(R,tiles,w);
   // word relics check EACH word of a comma cast on its own (CAT,CAT = two words that end in T); single letters don't count
   const ctxs = parts.map((p,i)=>({L:words[i].replace(/\?/g,"_"), sp:p.map(t=>t.ch==="?"?(R.resolved[t.uid]?tileChip(t,R.resolved[t.uid]):0):tileChip(t)), deb:p.filter(t=>t.deb).length})).filter(c=>c.L.length>1);
   R.relicVals={};
@@ -2299,7 +2300,8 @@ async function cast(){
     if(R.crit){
       snd("crit");
       if(wid==="sword"){ C.nextEnergy=(C.nextEnergy||0)+1; log("Critical! +1 Energy next turn."); }
-      if(wid==="greatsword"&&C.es[ti].hp>0){ C.es[ti].broken+=3; const self=Math.max(2,Math.floor(R.total*.2)); G.hp=Math.max(0,G.hp-self); log(`Critical! Broken 3, but the Greatsword bites back: −${self} HP.`); const pc=center("p"); numPop(pc.x,pc.top+20,`-${self}`,8,"#ff5a4e"); updateBar("p"); if(G.hp<=0&&!undying()){ renderCombat(); return gameOver("their own Greatsword"); } }
+      if(wid==="greatsword"){ if(C.es[ti].hp>0) C.es[ti].broken+=3; const back=Math.min(C._bloodPaid||0,G.maxHp-G.hp);
+        if(back>0){ G.hp+=back; log(`Critical! Broken 3. Blood Ink paid back: +${back} HP.`); const pc=center("p"); numPop(pc.x,pc.top+20,`+${back}`,8,"#3ddc84"); updateBar("p"); flashRelics(["bloodink"]); } else log("Critical! Broken 3."); }
       if(wid==="needle"){ C.es[ti].poison+=4; log("Critical! 4 Poison."); }
       if(wid==="hammer"){ log("Critical! The hammer smashes through block."); }
       if(wid==="slam"&&C.es[ti].hp>0){ C.es[ti].stun=(C.es[ti].stun||0)+1; log("Critical! The target is Stunned."); }
@@ -2324,8 +2326,8 @@ async function cast(){
     if(R.crit){ snd("crit"); C.energy+=1; log("Critical! +1 Energy refunded."); stamp(c.x,c.top-40,"+1 ENERGY!"); renderCombat(); }
     await sleep(T_(500)); delete fEl("p").dataset.pose; unfocus(); await sleep(T_(200)); renderCombat(); await tileFlyFx(made,"Forged!","#2f7d3e");
   } else if(w.kind==="buff"){
-    const gain = wid==="dumbbell" ? Math.max(1,Math.floor(R.total/5)) : Math.max(1,Math.floor(R.total/5)); C.p.might+=gain; log(`${wid==="dumbbell"?"Reps":"War drums"}: +${gain} Might.`);
-    let healDB=0; if(R.crit&&wid==="dumbbell"){ snd("crit"); healDB=2*C.p.might; G.hp=Math.min(G.maxHp,G.hp+healDB); log(`Critical! Heal ${healDB} (2 × Might).`); updateBar("p"); }
+    const gain = wid==="dumbbell" ? Math.max(1,Math.floor(R.total/5))+tiles.filter(t=>t.blood).length : Math.max(1,Math.floor(R.total/5)); C.p.might+=gain; log(`${wid==="dumbbell"?"Reps":"War drums"}: +${gain} Might.`);
+    let healDB=0; if(R.crit&&wid==="dumbbell"){ snd("crit"); healDB=Math.min(2*C.p.might,Math.floor(G.maxHp*DUMBBELL_HEAL_CAP)); G.hp=Math.min(G.maxHp,G.hp+healDB); log(`Critical! Heal ${healDB} (2 × Might, max 25% Max HP).`); updateBar("p"); }
     else if(R.crit){ snd("crit"); C.p.might+=gain; log(`Critical! Might doubled: +${gain} more.`); }
     const c=center("p"); focusOn(["p"],1.2,c.x,c.y-30); await sleep(T_(220)); fEl("p").dataset.pose="atk";
     if(R.crit) stamp(c.x,c.top-40,"CRITICAL!"); wordPop(c.x,c.top-110,label);
@@ -6511,7 +6513,9 @@ function v17Prev(){ if(!C||!C.bar.length) return null; const w=WEAPONS[G.weapons
     if(!C||C!==cc||C.over){ return; }
     C.busy=false;
     if(nb){ G.hp=Math.max(1,G.hp-cost); G.stats.bloodPaid=(G.stats.bloodPaid||0)+cost; log(`Blood Ink: ${nb} letter${nb>1?"s":""} for ${cost} HP.`); try{ const pc=center("p"); numPop(pc.x,pc.top+20,`-${cost}`,8,"#c1272d"); updateBar("p"); flashRelics(["bloodink"]); }catch(e){} }
+    C._bloodPaid=nb?cost:0;
     const r=await ca.apply(this,arguments);
+    cc._bloodPaid=0;
     if(evo.length){ const kills=cc.es.filter((e,j)=>before[j]&&(e.hp<=0||e.dead)).length;
       if(kills){ for(const u of evo){ const gain=EVO_STEP*kills; const dt=G.deck.find(x=>x.uid===u); if(dt){ dt.evoSP=(dt.evoSP||0)+gain; }
           if(cc.t[u]) cc.t[u].evoSP=(cc.t[u].evoSP||0)+gain; toast(`${cc.t[u]?cc.t[u].ch:"Tile"} evolves: +${gain} Spell Power forever.`); }
@@ -6672,6 +6676,15 @@ function v17Migrate(s){ if(!s) return s;
   return s; }
 { const ls=loadSave; loadSave=function(){ return v17Migrate(ls()); }; }
 { const sm=showMap; showMap=function(){ if(G&&G.screen==="actevent") EVS=null; return sm.apply(this,arguments); }; }
+
+/* ================= v1.7.1: Champion weapons fit Blood Ink ================= */
+const BLOOD_EDGE_MULT=2, DUMBBELL_HEAL_CAP=.25;
+// Greatsword: Blood tiles count double Spell Power (word and single-tile casts)
+function bloodEdge(R,tiles,w){ if(!w||w.id!=="greatsword") return; let extra=0;
+  for(const t of tiles) if(t.blood) extra+=tileChip(t)*(BLOOD_EDGE_MULT-1);
+  if(extra){ R.chips+=extra; R.spSteps.push({label:"Blood edge ×2",v:extra}); R.notes.push(`Blood edge: Blood tiles ×2 (+${extra})`); } }
+Object.assign(WEAPONS.greatsword,{desc:"Deal damage. Blood tiles in the word count double Spell Power.",crit:"Inflict 3 Broken on the target, and get back the HP you paid for Blood Ink on this cast."});
+Object.assign(WEAPONS.dumbbell,{desc:"Gain Might equal to output ÷ 5 (min 1), +1 for every Blood tile in the word.",crit:"Heal HP equal to 2 × your Might (at most 25% of your Max HP)."});
 
 /* ================= BOOT (with hot-reload state keeping) ================= */
 function start(data){

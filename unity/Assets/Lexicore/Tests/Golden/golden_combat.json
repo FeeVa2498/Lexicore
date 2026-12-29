@@ -418,7 +418,7 @@
   },
   {
    "id": "c005",
-   "desc": "Greatsword crit: Broken 3 + self damage max(2, 20%)",
+   "desc": "Greatsword crit: Broken 3, no self damage (v1.7.1)",
    "setup": {
     "hero": "champion",
     "act": 1,
@@ -462,7 +462,7 @@
    "expected": {
     "result": "continue",
     "player": {
-     "hp": 86,
+     "hp": 88,
      "maxHp": 88,
      "gold": 0,
      "potions": [],
@@ -509,13 +509,13 @@
     "enemyCount": 1,
     "log": [
      "SAW: 9 × 1 = 9 · CRIT",
-     "Critical! Broken 3, but the Greatsword bites back: −2 HP."
+     "Critical! Broken 3."
     ]
    }
   },
   {
    "id": "c006",
-   "desc": "Greatsword crit with big output: self damage 20%",
+   "desc": "Greatsword crit with big output: still no self damage",
    "setup": {
     "hero": "champion",
     "act": 1,
@@ -561,7 +561,7 @@
    "expected": {
     "result": "continue",
     "player": {
-     "hp": 81,
+     "hp": 88,
      "maxHp": 88,
      "gold": 0,
      "potions": [],
@@ -608,7 +608,7 @@
     "enemyCount": 1,
     "log": [
      "JAW: 36 × 1 = 36 · CRIT",
-     "Critical! Broken 3, but the Greatsword bites back: −7 HP."
+     "Critical! Broken 3."
     ]
    }
   },
@@ -1116,7 +1116,7 @@
   },
   {
    "id": "c012",
-   "desc": "Dumbbell crit: heal 2 x Might",
+   "desc": "Dumbbell crit: heal 2 x Might, max 25% Max HP",
    "setup": {
     "hero": "champion",
     "act": 1,
@@ -1223,7 +1223,7 @@
     "log": [
      "ZEBRA: 21 × 1 = 21 · CRIT",
      "Reps: +4 Might.",
-     "Critical! Heal 16 (2 × Might)."
+     "Critical! Heal 16 (2 × Might, max 25% Max HP)."
     ]
    }
   },

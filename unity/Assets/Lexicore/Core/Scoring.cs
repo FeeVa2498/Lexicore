@@ -92,6 +92,7 @@ namespace Lexicore.Core
                 R.SpellPower = parts.Select((p, i) => Letters.TileChip(p[0], letters[i], ctx.BannedLetter)).Sum();
                 R.Mult = 1; R.BaseArcana = 1;
                 if (k > 0) { R.SpellPower += bangBonus; R.Exclamations = k; R.SpellSteps.Add(new ScoreStep("bang", bangBonus)); }
+                BloodEdge(R, tiles, w, ctx);
                 if (parts.Count == 1)
                 {
                     // v1.7 single-letter build: Monocle +4, Hermit's Candle +8, Twin Moons on Odd (a single tile counts as 1 letter)
@@ -142,6 +143,7 @@ namespace Lexicore.Core
             R.SpellPower = letterTiles.Sum(Chip);
             int statBonus = w.Kind == WeaponKind.Attack ? ctx.Might : w.Kind == WeaponKind.Defense ? ctx.Robust : 0;
             if (statBonus != 0) { R.SpellPower += statBonus; R.SpellSteps.Add(new ScoreStep(w.Kind == WeaponKind.Attack ? "might" : "robust", statBonus)); }
+            BloodEdge(R, tiles, w, ctx);
             // weapon Arcana (+0.5 per Hone), then red paint Arcana by the number of red tiles in the whole cast
             R.BaseArcana = w.Mult;
             int hone = ctx.HoneOf(w.Id);
@@ -182,6 +184,15 @@ namespace Lexicore.Core
             if (w.Id == "midas") { int gb = ctx.Gold / 10 * (R.Crit ? 2 : 1); R.Output += gb; }
             if (w.Id == "slam") { R.Output += ctx.Block / 2; }
             if (w.Kind == WeaponKind.Attack && ctx.Has("blood")) { int b = (ctx.MaxHp - ctx.Hp) / 4; if (b > 0) { R.Output += b; R.Fired.Add("blood"); } }
+        }
+
+        /// <summary>v1.7.1 Greatsword: Blood tiles (Blood Ink) count double Spell Power.</summary>
+        static void BloodEdge(ScoreResult R, IReadOnlyList<Tile> tiles, WeaponDef w, ScoreContext ctx)
+        {
+            if (w.Id != "greatsword") return;
+            int extra = 0;
+            foreach (var t in tiles) if (t.Blood) extra += Letters.TileChip(t, null, ctx.BannedLetter) * (V17.BloodEdgeMult - 1);
+            if (extra > 0) { R.SpellPower += extra; R.SpellSteps.Add(new ScoreStep("bloodedge", extra)); }
         }
 
         /// <summary>JavaScript +x.toFixed(2).</summary>

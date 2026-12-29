@@ -25,6 +25,14 @@ namespace Lexicore.Core
         public const double ParityArcana = 1.7;  // Twin Moons
         public const int EvolveStep = 5;         // Evolving tile: +5 Spell Power per enemy killed by a cast that used it
         public const int PainterMaxTiles = 3;    // Painter mini-game
-        public const double ActEventChance = 0.55; // "?" node: chance of an unseen Act event instead of a mini-game
+        public const double ActEventChance = 0.55;
+
+        // v1.7.1 Champion weapons
+        public const int BloodEdgeMult = 2;          // Greatsword: Blood tiles count x2 Spell Power (in Scoring.Evaluate)
+        // Greatsword crit: Broken 3 and refund the HP paid for Blood Ink on this cast (no more self-damage).
+        public static int GreatswordCritRefund(int bloodPaid, int hp, int maxHp) => System.Math.Max(0, System.Math.Min(bloodPaid, maxHp - hp));
+        // Dumbbell: Might = max(1, floor(output / 5)) + Blood tiles in the word; crit heal = min(2 x Might, floor(25% Max HP)).
+        public static int DumbbellMight(int output, int bloodTiles) => System.Math.Max(1, output / 5) + bloodTiles;
+        public static int DumbbellCritHeal(int might, int maxHp) => System.Math.Min(2 * might, maxHp / 4); // "?" node: chance of an unseen Act event instead of a mini-game
     }
 }

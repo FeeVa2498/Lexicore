@@ -7,7 +7,7 @@
   "spellPower = chips after Might/Robust and ! bonus; output = floor(spellPower x mult) + Midas/Shield Slam/Berserker's Blood, then x2 for Journal. Echo Draught and Too Tall are applied later in cast(), not here.",
   "A C# port passes when every case returns the same valid/spellPower/mult/output/crit/words/relicsFired. 'reason' strings are informative only."
  ],
- "count": 1887,
+ "count": 1908,
  "cases": [
   {
    "id": "s0001",
@@ -94648,6 +94648,1032 @@
     "relicsFired": [
      "hermit"
     ],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1888",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "greatsword",
+   "tiles": [
+    {
+     "ch": "A"
+    },
+    {
+     "ch": "X",
+     "blood": true
+    },
+    {
+     "ch": "E"
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 22,
+    "mult": 1,
+    "output": 22,
+    "crit": true,
+    "singleTile": false,
+    "words": [
+     "AXE"
+    ],
+    "resolvedWildcards": null,
+    "exclamations": 0,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1889",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "dumbbell",
+   "tiles": [
+    {
+     "ch": "A"
+    },
+    {
+     "ch": "X",
+     "blood": true
+    },
+    {
+     "ch": "E"
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 13,
+    "mult": 1,
+    "output": 13,
+    "crit": false,
+    "singleTile": false,
+    "words": [
+     "AXE"
+    ],
+    "resolvedWildcards": null,
+    "exclamations": 0,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1890",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "sword",
+   "tiles": [
+    {
+     "ch": "A"
+    },
+    {
+     "ch": "X",
+     "blood": true
+    },
+    {
+     "ch": "E"
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 13,
+    "mult": 1,
+    "output": 13,
+    "crit": false,
+    "singleTile": false,
+    "words": [
+     "AXE"
+    ],
+    "resolvedWildcards": null,
+    "exclamations": 0,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1891",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "greatsword",
+   "tiles": [
+    {
+     "ch": "A",
+     "blood": true
+    },
+    {
+     "ch": "X",
+     "blood": true
+    },
+    {
+     "ch": "E",
+     "blood": true
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 26,
+    "mult": 1,
+    "output": 26,
+    "crit": true,
+    "singleTile": false,
+    "words": [
+     "AXE"
+    ],
+    "resolvedWildcards": null,
+    "exclamations": 0,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1892",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "dumbbell",
+   "tiles": [
+    {
+     "ch": "A",
+     "blood": true
+    },
+    {
+     "ch": "X",
+     "blood": true
+    },
+    {
+     "ch": "E",
+     "blood": true
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 13,
+    "mult": 1,
+    "output": 13,
+    "crit": false,
+    "singleTile": false,
+    "words": [
+     "AXE"
+    ],
+    "resolvedWildcards": null,
+    "exclamations": 0,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1893",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "sword",
+   "tiles": [
+    {
+     "ch": "A",
+     "blood": true
+    },
+    {
+     "ch": "X",
+     "blood": true
+    },
+    {
+     "ch": "E",
+     "blood": true
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 13,
+    "mult": 1,
+    "output": 13,
+    "crit": false,
+    "singleTile": false,
+    "words": [
+     "AXE"
+    ],
+    "resolvedWildcards": null,
+    "exclamations": 0,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1894",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "greatsword",
+   "tiles": [
+    {
+     "ch": "Q",
+     "blood": true
+    },
+    {
+     "ch": "U"
+    },
+    {
+     "ch": "I"
+    },
+    {
+     "ch": "Z",
+     "blood": true
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 48,
+    "mult": 1,
+    "output": 48,
+    "crit": false,
+    "singleTile": false,
+    "words": [
+     "QUIZ"
+    ],
+    "resolvedWildcards": null,
+    "exclamations": 0,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1895",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "dumbbell",
+   "tiles": [
+    {
+     "ch": "Q",
+     "blood": true
+    },
+    {
+     "ch": "U"
+    },
+    {
+     "ch": "I"
+    },
+    {
+     "ch": "Z",
+     "blood": true
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 26,
+    "mult": 1,
+    "output": 26,
+    "crit": false,
+    "singleTile": false,
+    "words": [
+     "QUIZ"
+    ],
+    "resolvedWildcards": null,
+    "exclamations": 0,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1896",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "sword",
+   "tiles": [
+    {
+     "ch": "Q",
+     "blood": true
+    },
+    {
+     "ch": "U"
+    },
+    {
+     "ch": "I"
+    },
+    {
+     "ch": "Z",
+     "blood": true
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 26,
+    "mult": 1,
+    "output": 26,
+    "crit": false,
+    "singleTile": false,
+    "words": [
+     "QUIZ"
+    ],
+    "resolvedWildcards": null,
+    "exclamations": 0,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1897",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "greatsword",
+   "tiles": [
+    {
+     "ch": "Z",
+     "blood": true
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 22,
+    "mult": 1,
+    "output": 22,
+    "crit": false,
+    "singleTile": true,
+    "words": [
+     "Z"
+    ],
+    "resolvedWildcards": "Z",
+    "exclamations": 0,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1898",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "dumbbell",
+   "tiles": [
+    {
+     "ch": "Z",
+     "blood": true
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 11,
+    "mult": 1,
+    "output": 11,
+    "crit": false,
+    "singleTile": true,
+    "words": [
+     "Z"
+    ],
+    "resolvedWildcards": "Z",
+    "exclamations": 0,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1899",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "sword",
+   "tiles": [
+    {
+     "ch": "Z",
+     "blood": true
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 11,
+    "mult": 1,
+    "output": 11,
+    "crit": false,
+    "singleTile": true,
+    "words": [
+     "Z"
+    ],
+    "resolvedWildcards": "Z",
+    "exclamations": 0,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1900",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "greatsword",
+   "tiles": [
+    {
+     "ch": "Z",
+     "blood": true
+    },
+    {
+     "ch": "!"
+    },
+    {
+     "ch": "!"
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 28,
+    "mult": 1,
+    "output": 28,
+    "crit": true,
+    "singleTile": true,
+    "words": [
+     "Z!!"
+    ],
+    "resolvedWildcards": "Z",
+    "exclamations": 2,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1901",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "dumbbell",
+   "tiles": [
+    {
+     "ch": "Z",
+     "blood": true
+    },
+    {
+     "ch": "!"
+    },
+    {
+     "ch": "!"
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 17,
+    "mult": 1,
+    "output": 17,
+    "crit": false,
+    "singleTile": true,
+    "words": [
+     "Z!!"
+    ],
+    "resolvedWildcards": "Z",
+    "exclamations": 2,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1902",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "sword",
+   "tiles": [
+    {
+     "ch": "Z",
+     "blood": true
+    },
+    {
+     "ch": "!"
+    },
+    {
+     "ch": "!"
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 17,
+    "mult": 1,
+    "output": 17,
+    "crit": false,
+    "singleTile": true,
+    "words": [
+     "Z!!"
+    ],
+    "resolvedWildcards": "Z",
+    "exclamations": 2,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1903",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "greatsword",
+   "tiles": [
+    {
+     "ch": "C"
+    },
+    {
+     "ch": "A"
+    },
+    {
+     "ch": "T",
+     "blood": true
+    },
+    {
+     "ch": ","
+    },
+    {
+     "ch": "D",
+     "blood": true
+    },
+    {
+     "ch": "O"
+    },
+    {
+     "ch": "G"
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 21,
+    "mult": 1,
+    "output": 21,
+    "crit": false,
+    "singleTile": false,
+    "words": [
+     "CAT",
+     "DOG"
+    ],
+    "resolvedWildcards": null,
+    "exclamations": 0,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1904",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "dumbbell",
+   "tiles": [
+    {
+     "ch": "C"
+    },
+    {
+     "ch": "A"
+    },
+    {
+     "ch": "T",
+     "blood": true
+    },
+    {
+     "ch": ","
+    },
+    {
+     "ch": "D",
+     "blood": true
+    },
+    {
+     "ch": "O"
+    },
+    {
+     "ch": "G"
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 16,
+    "mult": 1,
+    "output": 16,
+    "crit": false,
+    "singleTile": false,
+    "words": [
+     "CAT",
+     "DOG"
+    ],
+    "resolvedWildcards": null,
+    "exclamations": 0,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1905",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "sword",
+   "tiles": [
+    {
+     "ch": "C"
+    },
+    {
+     "ch": "A"
+    },
+    {
+     "ch": "T",
+     "blood": true
+    },
+    {
+     "ch": ","
+    },
+    {
+     "ch": "D",
+     "blood": true
+    },
+    {
+     "ch": "O"
+    },
+    {
+     "ch": "G"
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 16,
+    "mult": 1,
+    "output": 16,
+    "crit": false,
+    "singleTile": false,
+    "words": [
+     "CAT",
+     "DOG"
+    ],
+    "resolvedWildcards": null,
+    "exclamations": 0,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1906",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "greatsword",
+   "tiles": [
+    {
+     "ch": "Z",
+     "blood": true
+    },
+    {
+     "ch": "E"
+    },
+    {
+     "ch": "B"
+    },
+    {
+     "ch": "R"
+    },
+    {
+     "ch": "A"
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 32,
+    "mult": 1,
+    "output": 32,
+    "crit": false,
+    "singleTile": false,
+    "words": [
+     "ZEBRA"
+    ],
+    "resolvedWildcards": null,
+    "exclamations": 0,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1907",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "dumbbell",
+   "tiles": [
+    {
+     "ch": "Z",
+     "blood": true
+    },
+    {
+     "ch": "E"
+    },
+    {
+     "ch": "B"
+    },
+    {
+     "ch": "R"
+    },
+    {
+     "ch": "A"
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 21,
+    "mult": 1,
+    "output": 21,
+    "crit": true,
+    "singleTile": false,
+    "words": [
+     "ZEBRA"
+    ],
+    "resolvedWildcards": null,
+    "exclamations": 0,
+    "relicsFired": [],
+    "relicMult": {},
+    "journal": false
+   }
+  },
+  {
+   "id": "s1908",
+   "relics": [
+    "bloodink"
+   ],
+   "hero": "champion",
+   "hp": 60,
+   "maxHp": 88,
+   "gold": 0,
+   "might": 0,
+   "robust": 0,
+   "block": 0,
+   "lastWord": null,
+   "wordUses": {},
+   "parity": null,
+   "hone": {},
+   "weapon": "sword",
+   "tiles": [
+    {
+     "ch": "Z",
+     "blood": true
+    },
+    {
+     "ch": "E"
+    },
+    {
+     "ch": "B"
+    },
+    {
+     "ch": "R"
+    },
+    {
+     "ch": "A"
+    }
+   ],
+   "expected": {
+    "valid": true,
+    "spellPower": 21,
+    "mult": 1,
+    "output": 21,
+    "crit": true,
+    "singleTile": false,
+    "words": [
+     "ZEBRA"
+    ],
+    "resolvedWildcards": null,
+    "exclamations": 0,
+    "relicsFired": [],
     "relicMult": {},
     "journal": false
    }

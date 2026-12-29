@@ -59,6 +59,9 @@ for(const [s,m] of [["Q",{0:{lvl:3}}],["CAT",{0:{lvl:3},1:{lvl:2}}],["Q",{0:{evo
   for(const rel of [[],["monocle","hermit"]]) add({...base,weapon:"sword",relics:rel,tiles:T(s,m)});
 for(const h of [1,2]) for(const wp of ["sword","shield","drum","greatsword"]) for(const s of ["CAT","ZEBRA","U"]) add({...base,weapon:wp,hone:{[wp]:h},relics:["r4"],tiles:T(s)});
 for(const rel of [["hermit"],["monocle","hermit"],["monocle","hermit","r1"],["hermit","r4","r11"]]) for(const s of ["Q","Z!!","A,B","CAT","U"]) add({...base,weapon:"greatsword",relics:rel,parity:"odd",tiles:T(s)});
+// 11) v1.7.1: Greatsword doubles Blood tiles (Blood Ink); other weapons don't
+{ const bl=idx=>Object.fromEntries(idx.map(i=>[i,{blood:true}]));
+  for(const [s,ix] of [["AXE",[1]],["AXE",[0,1,2]],["QUIZ",[0,3]],["Z",[0]],["Z!!",[0]],["CAT,DOG",[2,4]],["ZEBRA",[0]]]) for(const wp of ["greatsword","dumbbell","sword"]) add({...base,hero:"champion",hp:60,maxHp:88,relics:["bloodink"],weapon:wp,tiles:T(s,bl(ix))}); }
 
 (async()=>{
   const b=await chromium.launch(process.env.PW_CHROMIUM?{executablePath:process.env.PW_CHROMIUM}:{}); const p=await b.newPage({viewport:{width:1600,height:900}}); await p.emulateMedia({reducedMotion:'reduce'});
@@ -70,7 +73,7 @@ for(const rel of [["hermit"],["monocle","hermit"],["monocle","hermit","r1"],["he
     for(const c of cases){
       G.hero=c.hero; G.hp=c.hp; G.maxHp=c.maxHp; G.gold=c.gold; G.relics=c.relics.slice(); G.lastWord=c.lastWord; G.parity=c.parity||null; G.hone={...(c.hone||{})};
       C.p.might=c.might; C.p.robust=c.robust; C.p.block=c.block; C.wordUses={...c.wordUses}; C.banLetter=null;
-      const tiles=c.tiles.map(t=>({uid:uid++,ch:t.ch,lvl:t.lvl||1,paint:t.paint||null,...(t.evo?{evo:true,evoSP:t.evoSP||0}:{}),deb:t.deb?{t:t.deb,n:t.deb==="lock"?2:t.deb==="condemn"?1:0}:null,fragile:false}));
+      const tiles=c.tiles.map(t=>({uid:uid++,ch:t.ch,lvl:t.lvl||1,paint:t.paint||null,...(t.evo?{evo:true,evoSP:t.evoSP||0}:{}),...(t.blood?{blood:true,fragile:true}:{}),deb:t.deb?{t:t.deb,n:t.deb==="lock"?2:t.deb==="condemn"?1:0}:null,fragile:!!t.blood}));
       const R=evaluate(tiles,WEAPONS[c.weapon],true);
       out.push({id:c.id, expected: R.valid?{valid:true,spellPower:R.chips,mult:R.mult,output:R.total,crit:!!R.crit,singleTile:!!R.fallback,words:R.words||null,
         resolvedWildcards:Object.keys(R.resolved).length?tiles.filter(t=>R.resolved[t.uid]).map(t=>R.resolved[t.uid]).join(""):null,

@@ -12,11 +12,11 @@
 2. **Split rules from presentation.** Put every game rule in a pure C# assembly (`Lexicore.Core`, no `UnityEngine`). The UI only shows what Core decided.
 3. **Load the data, don't retype it.** `data/*.json` holds every weapon, relic, consumable, enemy move cycle and encounter pool. `data/words/` holds the word list with tags.
 4. **Test against the prototype.**
-   - `golden_scoring.json`: 1,887 scoring cases.
+   - `golden_scoring.json`: 1,908 scoring cases.
    - `golden_combat.json`: 103 combat scenarios.
    - Both were produced by running the real prototype.
 5. **A head start is included.** `unity/Assets/Lexicore/` already contains:
-   - the C# port of scoring (`Scoring.Evaluate`, the 24 Mult relics, the v1.7 rules in `V17Rules.cs`, the word list, tiles), which passes all 1,887 golden scoring cases;
+   - the C# port of scoring (`Scoring.Evaluate`, the 24 Mult relics, the v1.7 rules in `V17Rules.cs`, the word list, tiles), which passes all 1,908 golden scoring cases;
    - the EditMode test that checks it.
 
 Copy `unity/Assets/Lexicore/` into the Unity project's `Assets/`, open **Window ▸ General ▸ Test Runner ▸ EditMode ▸ Run All**.
@@ -126,7 +126,7 @@ There is no player decision in the middle of an action, so this split is safe. K
 
 | # | Milestone | Done when |
 |---|---|---|
-| 1 | Import `Assets/Lexicore`, run the tests | 1,887/1,887 green (already true) |
+| 1 | Import `Assets/Lexicore`, run the tests | 1,908/1,908 green (already true) |
 | 2 | Data DTOs + loaders for weapons, relics, consumables, enemies, encounters, heroes, progression | Every id in the JSON loads |
 | 3 | `CombatState` + cast resolution (§4.2–4.5) | Golden **cast** scenarios match |
 | 4 | Enemy phase + end/start of turn (§4.6–4.9) | Golden **endTurn** scenarios match |
@@ -182,7 +182,8 @@ Output     = floor(SpellPower × Mult)
    An easter-egg attempt unlocks its achievement here.
    v1.7: Blood Ink: if Hp − `V17.BloodCost(blood tiles)` ≤ 0, refuse with a toast and a bar shake.
 2. **Score sequence** (v1.7, GDD §4.5): inputs are blocked (`busy`) while the board counts Spell Power tile by tile, then every `ScoreResult.ArcanaSteps` entry one by one (relic flash + tag + rising tone + bigger flames), then the total slam. Purely visual: it must not change any number or consume randomness that the rules use.
-   Then pay Blood Ink HP (`G.hp = max(1, hp − cost)`, red number pop).
+   Then pay Blood Ink HP (`G.hp = max(1, hp − cost)`, red number pop) and remember it as `bloodPaid` for the Greatsword crit refund.
+   v1.7.1 Champion weapons: Greatsword doubles Blood tiles' Spell Power (in `Scoring.Evaluate`), its crit = Broken 3 + `V17.GreatswordCritRefund` (no self-damage); Dumbbell Might = `V17.DumbbellMight(output, bloodTiles)`, crit heal = `V17.DumbbellCritHeal`.
    Echo Draught armed: Output ×2, disarm.
 3. Pay Energy. Remember Frustrated stacks **before** the cast (`fr`).
 4. For each cast tile:
@@ -511,7 +512,7 @@ Input:
 
 ## 7. Tests
 
-### 7.1 Scoring (`golden_scoring.json`, 1,887 cases), already passing
+### 7.1 Scoring (`golden_scoring.json`, 1,908 cases), already passing
 
 - Each case gives:
   - the cast state: hero, HP, gold, relics, Might/Robust/Shield, Journal word uses, Parrot last word;
